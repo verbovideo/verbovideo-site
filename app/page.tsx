@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   buildWhatsAppUrl,
   captureCampaignAttribution,
@@ -385,7 +385,7 @@ const faqs = [
   {
     question: "Como funciona o pagamento?",
     answer:
-      "No Pix, 50% na entrada e 50% somente após a aprovação final. No cartão, o pagamento é feito no início e pode ser dividido em até 3 vezes sem juros.",
+      "Para contratações pelo WhatsApp, consulte nossa equipe. No checkout online, quando disponível, o pagamento será integral via Pix ou cartão.",
   },
   {
     question: "Posso pedir alterações?",
@@ -463,12 +463,12 @@ function PricingSection({
       <div className="payment-strip">
         <div>
           <strong>PIX</strong>
-          <span>50% na entrada e 50% após a aprovação final</span>
+          <span>Consulte as condições de contratação</span>
         </div>
         <i />
         <div>
           <strong>CARTÃO</strong>
-          <span>Pagamento no início em até 3x sem juros</span>
+          <span>Consulte as condições de parcelamento</span>
         </div>
         <i />
         <div>
@@ -486,6 +486,8 @@ export default function Home() {
   );
   const [requestSent, setRequestSent] = useState(false);
   const [activeFilter, setActiveFilter] = useState("Todos");
+  const portfolioRef = useRef<HTMLDivElement>(null);
+  const [portfolioPaused, setPortfolioPaused] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState<PortfolioItem | null>(null);
   const [attribution, setAttribution] = useState<Record<string, string>>({});
 
@@ -523,6 +525,18 @@ export default function Home() {
         filters.indexOf(first.category) - filters.indexOf(second.category),
     );
   }, [activeFilter]);
+
+  useEffect(() => {
+    const el = portfolioRef.current;
+    if (!el || portfolioPaused || selectedVideo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (el.matches(":hover") || el.matches(":focus-within") || document.hidden) return;
+      if (el.scrollWidth <= el.clientWidth + 2) return;
+      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 2) el.scrollLeft = 0;
+      else el.scrollLeft += 1;
+    }, 30);
+    return () => window.clearInterval(timer);
+  }, [activeFilter, portfolioPaused, selectedVideo]);
 
   useEffect(() => {
     if (!selectedVideo) return;
@@ -611,7 +625,15 @@ export default function Home() {
           </div>
         </header>
 
+        <div className="complex-top"><a href={whatsappLink} target="_blank" rel="noreferrer">Projetos de maior duração ou complexidade mediante orçamento personalizado pelo WhatsApp <span aria-hidden="true">↗</span></a></div>
+        <div className="holiday-marquee" aria-label="Especial de Natal: dois ou mais vídeos de 30 segundos por R$ 100 cada, com um mascote incluso por vídeo">
+          <a href="#especial-natal" className="holiday-marquee-track">
+            {Array.from({length:4}, (_, index) => <span key={index} aria-hidden="true">ESPECIAL DE NATAL <b>✦</b> 2 OU MAIS VÍDEOS DE 30s <b>✦</b> R$ 100 CADA <b>✦</b> 1 MASCOTE INCLUSO POR VÍDEO <b>✦</b></span>)}
+          </a>
+          <a className="holiday-marquee-static" href="#especial-natal">Oferta de Natal: 2 ou mais vídeos de 30s por R$ 100 cada · 1 mascote por vídeo</a>
+        </div>
         <section className="hero" id="inicio">
+          <div className="holiday-sparks" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{left:((i*37)%100)+"%",animationDelay:-(i%9)+"s",animationDuration:8+(i%7)+"s"}}/>)}</div>
           <div className="hero-glow hero-glow-one" />
           <div className="hero-glow hero-glow-two" />
 
@@ -628,7 +650,7 @@ export default function Home() {
               vontade de agir.
             </p>
             <p className="hero-price-callout">
-              Vídeos profissionais para sua empresa <strong>a partir de R$ 99.</strong>
+              Especial de Natal: 2 ou mais vídeos de 30s por <strong>R$ 100 cada.</strong> <span>1 mascote incluso por vídeo.</span> <a href="#especial-natal">Confira a oferta →</a>
               <span>Projetos de maior duração ou complexidade mediante orçamento pelo WhatsApp.</span>
             </p>
 
@@ -743,7 +765,12 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="portfolio-motion" key={activeFilter} tabIndex={0} aria-label="Portfólio horizontal; deslize para explorar">
+          <div className="portfolio-motion-controls">
+            <button type="button" onClick={() => portfolioRef.current?.scrollBy({left:-280,behavior:"smooth"})} aria-label="Projetos anteriores">←</button>
+            <button type="button" aria-pressed={portfolioPaused} onClick={() => setPortfolioPaused(p => !p)}>{portfolioPaused ? "Retomar movimento" : "Pausar movimento"}</button>
+            <button type="button" onClick={() => portfolioRef.current?.scrollBy({left:280,behavior:"smooth"})} aria-label="Próximos projetos">→</button>
+          </div>
+          <div className="portfolio-motion" ref={portfolioRef} key={activeFilter} tabIndex={0} aria-label="Portfólio horizontal; deslize para explorar">
             <div className="work-grid portfolio-motion-track">
             {visiblePortfolio.map((item) => (
               <button
@@ -802,7 +829,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="christmas-offer" aria-label="Especial de Natal"><p>ESPECIAL DE NATAL</p><h2>2 ou mais vídeos de 30 segundos por apenas <strong>R$ 100 cada</strong></h2><p>1 mascote personalizado incluso em cada vídeo. Primeira entrega em até 24 horas, conforme disponibilidade e aprovação dos materiais.</p><a className="button button-primary" href={buildWhatsAppUrl(whatsappNumber, "Olá! Quero contratar a oferta de Natal de 2 ou mais vídeos por R$ 100 cada.", attribution)} target="_blank" rel="noreferrer">Quero aproveitar a oferta</a></section>
+        <section className="christmas-offer" id="especial-natal" aria-label="Especial de Natal"><p>ESPECIAL DE NATAL</p><h2>2 ou mais vídeos de 30 segundos por apenas <strong>R$ 100 cada</strong></h2><p>1 mascote personalizado incluso em cada vídeo. Primeira entrega em até 24 horas, conforme disponibilidade e aprovação dos materiais.</p><a className="button button-primary" href={buildWhatsAppUrl(whatsappNumber, "Olá! Quero contratar a oferta de Natal de 2 ou mais vídeos por R$ 100 cada.", attribution)} target="_blank" rel="noreferrer">Quero aproveitar a oferta</a></section>
         <PricingSection packageWhatsappLinks={packageWhatsappLinks} />
         <section className="complex-projects"><h2>Projetos mais complexos? Orçamento personalizado.</h2><p>Vídeos maiores, educativos, institucionais ou produções especiais.</p><a className="button button-primary" href={whatsappLink} target="_blank" rel="noreferrer">Solicitar orçamento pelo WhatsApp</a></section>
 
