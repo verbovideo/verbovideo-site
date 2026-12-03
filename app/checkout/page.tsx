@@ -191,7 +191,7 @@ export default function Checkout() {
         de validação.
       </p>
       <ol className={s.steps}>
-        {["Produção", "Briefing", "Revisão", "Pagamento"].map((label, i) => (
+        {["Escolha do vídeo", "Briefing", "Conferir pedido", "Pagamento"].map((label, i) => (
           <li
             key={label}
             className={step === i + 1 ? s.active : ""}
@@ -201,6 +201,13 @@ export default function Checkout() {
           </li>
         ))}
       </ol>
+      <p className={s.notice}>
+        <strong>O pagamento é integral e antecipado.</strong> A produção só começa
+        após a confirmação do pagamento e o alinhamento dos materiais. Depois de
+        produzido, você recebe o vídeo para avaliar e solicitar os ajustes
+        incluídos. A etapa “Conferir pedido” é apenas a conferência dos dados e
+        valores antes de pagar.
+      </p>
       {error && (
         <p role="alert" className={s.error}>
           {error}
@@ -214,7 +221,7 @@ export default function Checkout() {
       )}
       {step === 1 && (
         <section className={s.card}>
-          <h2>Escolha a produção</h2>
+          <h2>Escolha seu vídeo</h2>
           <label>
             Plano
             <select
@@ -274,8 +281,8 @@ export default function Checkout() {
           <p>Valor unitário: {money(config.prices[plan])}</p>
           <p className={s.total}>{money(estimated)}</p>
           <p className={s.muted}>
-            A disponibilidade e o valor serão confirmados pelo servidor antes da
-            revisão. Projetos complexos precisam de avaliação comercial.
+            A disponibilidade e o valor serão confirmados antes do pagamento.
+            Projetos complexos precisam de avaliação comercial.
           </p>
           <button disabled={busy || !available} onClick={next}>
             {busy
@@ -384,13 +391,13 @@ export default function Checkout() {
             >
               Voltar
             </button>
-            <button type="submit">Revisar pedido</button>
+            <button type="submit">Conferir pedido</button>
           </div>
         </form>
       )}
       {step === 3 && priced && (
         <section className={s.card}>
-          <h2>Confira sua produção</h2>
+          <h2>Confira os dados e o valor do pedido</h2>
           {priced.lines.map((line, i) => (
             <p key={i}>
               <strong>
@@ -411,8 +418,9 @@ export default function Checkout() {
           </p>
           <p>{ADJUSTMENT_TERMS}</p>
           <p>
-            Pagamento integral. Não há descontos cumulativos nem cobranças
-            adicionais automáticas.
+            Pagamento integral antes do início da produção. A avaliação do vídeo
+            e os ajustes acontecem depois que ele for produzido. Não há descontos
+            cumulativos nem cobranças adicionais automáticas.
           </p>
           <label className={s.check}>
             <input
