@@ -29,12 +29,14 @@ const openAiAdsPixelScript = publicOnly(createOpenAiAdsPixelScript());
 const googleAnalyticsScript = publicOnly(createGoogleAnalyticsScript());
 const metaPixelScript = publicOnly(createMetaPixelScript());
 const metaPixelNoscriptUrl = createMetaPixelNoscriptUrl();
+const isPreview = process.env.SITE_PREVIEW === "true";
 
 export const metadata: Metadata = {
   title: "VerboVídeo | Vídeos 3D e realistas cinematográficos",
   description:
     "Produtora de vídeos publicitários em João Pessoa–PB. Vídeos 3D, realistas cinematográficos, mascotes, avatares e criativos para empresas de todo o Brasil.",
   referrer: "no-referrer",
+  ...(isPreview ? { robots: { index: false, follow: false } } : {}),
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -60,6 +62,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
+        {!isPreview && <>
         <script
           id="google-analytics-measurement"
           dangerouslySetInnerHTML={{ __html: googleAnalyticsScript }}
@@ -72,11 +75,12 @@ export default function RootLayout({
           id="meta-pixel-base-code"
           dangerouslySetInnerHTML={{ __html: metaPixelScript }}
         />
+        </>}
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${allura.variable} antialiased`}
       >
-        <noscript>
+        {!isPreview && <noscript>
           {/* Meta's required no-JavaScript fallback must remain a raw image. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -86,7 +90,10 @@ export default function RootLayout({
             src={metaPixelNoscriptUrl}
             alt=""
           />
-        </noscript>
+        </noscript>}
+        {isPreview && <aside aria-label="Aviso de prévia" style={{ padding: "14px 20px", background: "#fff0d9", color: "#182d46", textAlign: "center", fontSize: "14px" }}>
+          Prévia da nova VerboVídeo — navegue e confira o visual. Compras ainda não disponíveis.
+        </aside>}
         {children}
       </body>
     </html>
