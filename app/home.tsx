@@ -737,7 +737,7 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
                   <span>Produção personalizada</span>
                 </div>
                 <span className="reel-number">
-                  01 / {String(portfolio.length).padStart(2, "0")}
+                  Em destaque
                 </span>
               </div>
             </div>
@@ -773,8 +773,8 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
               <h2>Trabalhos reais. Resultados que começam pela imagem.</h2>
             </div>
             <p>
-              Selecione uma categoria e clique em qualquer projeto para assistir
-              ao vídeo completo.
+              Conheça uma seleção dos nossos trabalhos. Selecione uma categoria
+              e clique em qualquer projeto para assistir ao vídeo completo.
             </p>
           </div>
 
@@ -871,11 +871,11 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
           </div>
           <div className="results-stats">
             <div>
-              <strong>{portfolio.length}</strong>
-              <span>projetos no portfólio</span>
+              <strong>Centenas</strong>
+              <span>de projetos realizados</span>
             </div>
             <div>
-              <strong>{filters.length - 1}</strong>
+              <strong>Diversos</strong>
               <span>segmentos atendidos</span>
             </div>
             <div>
