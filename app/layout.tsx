@@ -24,18 +24,17 @@ const allura = Allura({
   subsets: ["latin"],
 });
 
-const openAiAdsPixelScript = createOpenAiAdsPixelScript();
-const googleAnalyticsScript = createGoogleAnalyticsScript();
-const metaPixelScript = createMetaPixelScript();
+const publicOnly = (script: string) => `if(!/^\\/(?:pedido|admin)(?:\\/|$)/.test(window.location.pathname)){${script}}`;
+const openAiAdsPixelScript = publicOnly(createOpenAiAdsPixelScript());
+const googleAnalyticsScript = publicOnly(createGoogleAnalyticsScript());
+const metaPixelScript = publicOnly(createMetaPixelScript());
 const metaPixelNoscriptUrl = createMetaPixelNoscriptUrl();
 
 export const metadata: Metadata = {
   title: "VerboVídeo | Vídeos 3D e realistas cinematográficos",
   description:
     "Produtora de vídeos publicitários em João Pessoa–PB. Vídeos 3D, realistas cinematográficos, mascotes, avatares e criativos para empresas de todo o Brasil.",
-  other: {
-    "codex-preview": "development",
-  },
+  referrer: "no-referrer",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

@@ -2860,6 +2860,10 @@ a {
 
 
 /* Campanha temporária de dezembro e portfólio em movimento */
+.commerce-links { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; padding:24px; background:#0a1c32; color:white; }
+.commerce-links a { color:#ffd19c; font-size:16px; }
+.hero-actions a[href="/checkout"] { display:inline-flex!important; }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto!important; } *,*::before,*::after { animation-duration:0.01ms!important; animation-iteration-count:1!important; transition-duration:0.01ms!important; } }
 .complex-top { background:#0a1c32; color:#e4edf8; text-align:center; padding:12px 20px; font-size:13px; line-height:1.5; }
 .complex-top a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
 .holiday-marquee { overflow:hidden; background:linear-gradient(100deg,#102945,#1b5149,#102945); color:#fff3d8; border-block:1px solid #c4a26766; }
