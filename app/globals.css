@@ -2857,3 +2857,42 @@ a {
     display: none;
   }
 }
+
+
+/* Campanha temporária de dezembro e portfólio em movimento */
+.commerce-links { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; padding:24px; background:#0a1c32; color:white; }
+.commerce-links a { color:#ffd19c; font-size:16px; }
+.hero-actions a[href="/checkout"] { display:inline-flex!important; }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto!important; } *,*::before,*::after { animation-duration:0.01ms!important; animation-iteration-count:1!important; transition-duration:0.01ms!important; } }
+.complex-top { background:#0a1c32; color:#e4edf8; text-align:center; padding:12px 20px; font-size:13px; line-height:1.5; }
+.complex-top a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.holiday-marquee { overflow:hidden; background:linear-gradient(100deg,#102945,#1b5149,#102945); color:#fff3d8; border-block:1px solid #c4a26766; }
+.holiday-marquee-track { display:flex; width:max-content; color:inherit; text-decoration:none; animation:holiday-marquee-slide 36s linear infinite; }
+.holiday-marquee-track span { flex:none; padding:15px 0 15px 28px; font-size:13px; font-weight:800; letter-spacing:.055em; white-space:nowrap; }
+.holiday-marquee-track b { color:#ffd284; margin:0 17px; }
+.holiday-marquee:hover .holiday-marquee-track,.holiday-marquee:focus-within .holiday-marquee-track { animation-play-state:paused; }
+.holiday-marquee-static { display:none; color:inherit; text-decoration:none; padding:12px; text-align:center; }
+@keyframes holiday-marquee-slide { to { transform:translateX(-50%); } }
+.hero { position:relative; }
+.holiday-sparks { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:2; }
+.holiday-sparks i { position:absolute; top:-14px; width:4px; height:4px; border-radius:50%; background:#ffde91; box-shadow:0 0 10px 2px #ffce6d66; opacity:0; animation:holiday-spark-fall 11s linear infinite; }
+.holiday-sparks i:nth-child(3n) { background:#fff; box-shadow:0 0 8px 2px #a2d8ff77; width:3px; height:3px; }
+@keyframes holiday-spark-fall { 10%{opacity:.65} 75%{opacity:.4} 100%{transform:translate(35px,650px);opacity:0} }
+.christmas-offer,.complex-projects { margin:32px auto; width:min(1100px,calc(100% - 32px)); padding:clamp(24px,5vw,48px); text-align:center; border-radius:24px; }
+.christmas-offer { background:radial-gradient(ellipse at top,#285b54,#10273e 70%); border:1px solid #c8a45e88; color:white; box-shadow:0 12px 35px #142c3922; }
+.christmas-offer h2,.complex-projects h2 { font-size:clamp(26px,4vw,42px); line-height:1.15; margin:12px 0; }
+.christmas-offer h2 strong { color:#ffcf78; }
+.christmas-offer p,.complex-projects p { margin:12px 0 20px; line-height:1.6; }
+.christmas-offer > p:first-child { letter-spacing:.16em; color:#ffcf78; font-weight:800; font-size:12px; }
+.complex-projects { background:#10243e; color:white; }
+.portfolio-motion-controls { display:flex; gap:8px; justify-content:flex-end; margin:20px 0 0; }
+.portfolio-motion-controls button { background:#172c43; border:1px solid #ffffff35; border-radius:12px; padding:10px 14px; color:white; cursor:pointer; font:inherit; font-size:13px; }
+.portfolio-motion-controls button:focus-visible { outline:2px solid #ffa058; outline-offset:2px; }
+.portfolio-motion { overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#d07939 #10243e; padding:12px 2px 16px; }
+.portfolio-motion .portfolio-motion-track { display:flex; width:max-content; margin:0; gap:16px; padding:8px 6px; }
+.portfolio-motion .work-card { flex:0 0 clamp(150px,21vw,235px); width:clamp(150px,21vw,235px); }
+@media (prefers-reduced-motion: reduce) {
+ .holiday-sparks,.holiday-marquee-track { display:none; }
+ .holiday-marquee-static { display:block; }
+ .portfolio-motion .work-card { transition:none; }
+}

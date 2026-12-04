@@ -39,9 +39,22 @@ const isRender = process.env.RENDER === "true";
 
 export default defineConfig(async () => {
   if (isRender) {
-    return { plugins: [vinext()] };
+    return {
+      plugins: [vinext()],
+      environments: {
+        rsc: {
+          resolve: {
+            external: [
+              "pg",
+              "nodemailer",
+              "@aws-sdk/client-s3",
+              "@aws-sdk/s3-request-presigner",
+            ],
+          },
+        },
+      },
+    };
   }
-
 
   // Keep Wrangler and Miniflare state project-local. These are non-secret tool
   // settings; application environment belongs in ignored `.env*` files.

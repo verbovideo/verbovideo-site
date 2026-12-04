@@ -1,0 +1,34 @@
+name: Plataforma — testes e build
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [dezembro-checkout-etapa-1]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:rendered
+      - name: Verify static assets on Linux
+        run: |
+          node scripts/render-command.mjs start --port 3100 --hostname 127.0.0.1 > /tmp/vv-server.log 2>&1 &
+          pid=$!
+          trap 'kill $pid || true' EXIT
+          for attempt in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:3100/ > /tmp/vv-home.html && break
+            sleep 1
+          done
+          curl -fsSI http://127.0.0.1:3100/assets/vox.png
+          node --input-type=module -e 'import fs from "node:fs"; const html=fs.readFileSync("/tmp/vv-home.html","utf8"); const css=[...html.matchAll(/href="(\/assets\/[^" ]+\.css)"/g)].map(m=>m[1]); if(!css.length)throw Error("CSS missing"); for(const path of css){ const r=await fetch("http://127.0.0.1:3100"+path); if(!r.ok)throw Error("CSS HTTP "+r.status); }'

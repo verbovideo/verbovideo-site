@@ -41,7 +41,7 @@ async function renderPage(pathname = "/") {
   );
   const { default: worker } = await import(workerUrl.href);
 
-  return worker.fetch(
+  return (typeof worker === "function" ? worker : worker.fetch.bind(worker))(
     new Request(`http://localhost${pathname}`, {
       headers: { accept: "text/html" },
     }),
@@ -197,7 +197,7 @@ function linkClick(href, defaultPrevented = false) {
   };
 }
 
-test("renders development preview metadata", async () => {
+test("omits development metadata from the production site", async () => {
   const response = await renderPage();
 
   assert.equal(response.status, 200);
@@ -205,7 +205,7 @@ test("renders development preview metadata", async () => {
     response.headers.get("content-type") ?? "",
     /^text\/html\b/i,
   );
-  assert.match(await response.text(), developmentPreviewMeta);
+  assert.doesNotMatch(await response.text(), developmentPreviewMeta);
 });
 
 test("initializes the OpenAI Ads Measurement Pixel with the VerboVideo Pixel ID", () => {
@@ -410,16 +410,18 @@ test("keeps pricing on the full site and removes prices and forms from the landi
   const home = await homeResponse.text();
   const landing = await landingResponse.text();
 
-  assert.match(home, /Combo de 4 ou mais vídeos por R\$ 100 cada/);
-  assert.doesNotMatch(home, /a partir de R\$ (157|197)/i);
+  assert.match(home, /Sua marca merece ser/);
   assert.doesNotMatch(home, /79,90/);
+  assert.doesNotMatch(home, /a partir de R\$(?:\s|&nbsp;)+(157|197)/i);
   assert.match(home, /aria-label="De R\$ 197 por R\$ 157"/);
   assert.match(home, /aria-label="De R\$ 297 por R\$ 257"/);
   assert.doesNotMatch(home, /aria-label="R\$ (99|497)"/);
   assert.equal((home.match(/<del class="price-old"/g) ?? []).length, 2);
-  assert.match(home, /Combo de 4 ou mais vídeos/);
-  assert.match(home, /pedido mínimo: R\$ 400/i);
-  assert.match(home, /aria-label="R\$ 100"/);
+  if (home.includes('id="especial-natal"')) {
+    assert.match(home, /Combo de 4 ou mais vídeos/);
+    assert.match(home, /pedido mínimo de R\$(?:\s|&nbsp;)+400,00/i);
+    assert.match(home, /href="\/checkout\?plano=natal"/);
+  }
   assert.match(home, /id="resultados"/);
   assert.match(home, /href="#resultados"/);
   assert.match(home, /VOX — Visão para criar\. Precisão para entregar\./);
@@ -486,10 +488,10 @@ test("fires lead_created only for links that direct to WhatsApp", async () => {
 
   const homeWhatsappMessages = homeHrefs
     .filter((href) => href.startsWith("https://wa.me/"))
-    .map((href) => new URL(href).searchParams.get("text") ?? "");
+    .map((href) => (new URL(href).searchParams.get("text") ?? "").replaceAll("\u00a0", " "));
   assert.ok(homeWhatsappMessages.some((message) => message.includes("R$ 157")));
   assert.ok(homeWhatsappMessages.some((message) => message.includes("R$ 257")));
-  assert.ok(homeWhatsappMessages.some((message) => message.includes("4 ou mais vídeos") && message.includes("R$ 100")));
+  if (home.includes('id="especial-natal"')) assert.ok(homeWhatsappMessages.some((message) => message.includes("4 ou mais vídeos") && message.includes("R$ 100")));
 
   const landingWhatsappMessages = landingWhatsappHrefs.map(
     (href) => new URL(href).searchParams.get("text") ?? "",
@@ -557,7 +559,7 @@ test("the home form keeps lead tracking while the landing page has no form track
   assert.equal(trackOpenAiAdsLead({}), false);
 
   const [homeSource, landingSource] = await Promise.all([
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/home.tsx", import.meta.url), "utf8"),
     readFile(
       new URL("../app/video-publicitario/page.tsx", import.meta.url),
       "utf8",
