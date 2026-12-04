@@ -412,6 +412,7 @@ test("keeps pricing on the full site and removes prices and forms from the landi
 
   assert.match(home, /Sua marca merece ser/);
   assert.doesNotMatch(home, /79,90/);
+  assert.doesNotMatch(home, /a partir de R\$(?:\s|&nbsp;)+(157|197)/i);
   assert.match(home, /aria-label="De R\$ 197 por R\$ 157"/);
   assert.match(home, /aria-label="De R\$ 297 por R\$ 257"/);
   assert.doesNotMatch(home, /aria-label="R\$ (99|497)"/);

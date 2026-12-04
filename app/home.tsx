@@ -676,7 +676,7 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
               vontade de agir.
             </p>
             <p className="hero-price-callout">
-              {promotion ? <>Especial de Natal: 4 ou mais vídeos de 30s por <strong>{money(config.prices.natal)} cada.</strong> <span>1 mascote incluso por vídeo.</span> <a href="#especial-natal">Confira a oferta</a></> : <>Vídeos profissionais para sua empresa <strong>a partir de {money(config.prices["profissional-30"])}.</strong></>}
+              {promotion ? <>Combo de 4 ou mais vídeos de 30s por <strong>{money(config.prices.natal)} cada.</strong> <span>1 mascote incluso por vídeo.</span> <a href="#especial-natal">Confira a oferta</a></> : <>Vídeos de 30 e 60 segundos para sua empresa.</>}
               <span>Projetos de maior duração ou complexidade mediante orçamento pelo WhatsApp.</span>
             </p>
 
@@ -747,7 +747,7 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
 
         <section className="proof-bar" aria-label="Diferenciais da VerboVídeo">
           <div>
-            <strong>A PARTIR DE {money(config.prices["profissional-30"])}</strong>
+            <strong>VÍDEOS DE 30 E 60 SEGUNDOS</strong>
             <span>opções para cada objetivo</span>
           </div>
           <i />
