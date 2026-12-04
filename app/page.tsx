@@ -615,8 +615,8 @@ export default function Home() {
               vontade de agir.
             </p>
             <p className="hero-price-callout">
-              Vídeos profissionais para sua empresa <strong>a partir de R$ 157.</strong>
-              <span>Todos com mascote personalizado, de 1 a 3 personagens.</span>
+              <strong>Combo de 4 ou mais vídeos por R$ 100 cada.</strong>
+              <span>Vídeos de 30 segundos, com um mascote incluso em cada.</span>
             </p>
 
             <div className="hero-actions">
@@ -685,7 +685,7 @@ export default function Home() {
 
         <section className="proof-bar" aria-label="Diferenciais da VerboVídeo">
           <div>
-            <strong>A PARTIR DE R$ 157</strong>
+            <strong>VÍDEOS DE 30 E 60 SEGUNDOS</strong>
             <span>opções para cada objetivo</span>
           </div>
           <i />

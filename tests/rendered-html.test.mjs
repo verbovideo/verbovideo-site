@@ -410,7 +410,8 @@ test("keeps pricing on the full site and removes prices and forms from the landi
   const home = await homeResponse.text();
   const landing = await landingResponse.text();
 
-  assert.match(home, /Vídeos profissionais para sua empresa/);
+  assert.match(home, /Combo de 4 ou mais vídeos por R\$ 100 cada/);
+  assert.doesNotMatch(home, /a partir de R\$ (157|197)/i);
   assert.doesNotMatch(home, /79,90/);
   assert.match(home, /aria-label="De R\$ 197 por R\$ 157"/);
   assert.match(home, /aria-label="De R\$ 297 por R\$ 257"/);
