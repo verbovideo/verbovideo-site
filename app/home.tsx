@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import PromoDialog from "./promo-dialog";
 import { api, track } from "./commerce-client";
-import { defaults, money, promotionActive, type Settings, type PlanId } from "@/lib/commerce/catalog";
+import { COMBO_MIN_VIDEOS, defaults, money, promotionActive, type Settings, type PlanId } from "@/lib/commerce/catalog";
 import {
   buildWhatsAppUrl,
   captureCampaignAttribution,
@@ -306,27 +306,10 @@ const filters = [
 
 const packages = [
   {
-    "id": "essencial-30",
-    "name": "Vídeo Essencial 30s",
-    "duration": "30 segundos • sem personagens",
-    "price": "99",
-    "badge": "PARA COMEÇAR",
-    "description": "Apresentação de serviços, produtos ou destinos com fotos, vídeos e informações da sua empresa, sem mascote ou personagem principal.",
-    "features": [
-      "Fotos e vídeos fornecidos pelo cliente",
-      "Roteiro e locução profissional",
-      "Edição, trilha e identidade visual",
-      "Até 5 solicitações de ajustes"
-    ],
-    "featured": false,
-    "oldPrice": null,
-    "whatsappMessage": "Olá, equipe da VerboVídeo! Tenho interesse em Vídeo Essencial 30s por R$ 99."
-  },
-  {
     "id": "profissional-30",
     "name": "Vídeo Personalizado 30s",
     "duration": "30 segundos • 1 mascote",
-    "price": "197",
+    "price": "157",
     "badge": "MAIS ESCOLHIDO",
     "description": "Produção publicitária exclusiva com mascote personalizado, fotos e cenários alinhados à sua marca.",
     "features": [
@@ -336,14 +319,14 @@ const packages = [
       "Até 5 solicitações de ajustes"
     ],
     "featured": true,
-    "oldPrice": null,
-    "whatsappMessage": "Olá, equipe da VerboVídeo! Tenho interesse em Vídeo Personalizado 30s por R$ 197."
+    "oldPrice": "197",
+    "whatsappMessage": "Olá, equipe da VerboVídeo! Tenho interesse em Vídeo Personalizado 30s por R$ 157."
   },
   {
     "id": "profissional-60",
     "name": "Vídeo Personalizado Plus",
     "duration": "60 segundos • 1 mascote",
-    "price": "297",
+    "price": "257",
     "badge": "APRESENTAÇÃO COMPLETA",
     "description": "Mais tempo para apresentar sua empresa, produtos ou serviços com profundidade.",
     "features": [
@@ -353,8 +336,20 @@ const packages = [
       "Até 5 solicitações de ajustes"
     ],
     "featured": false,
-    "oldPrice": null,
-    "whatsappMessage": "Olá, equipe da VerboVídeo! Tenho interesse em Vídeo Personalizado 60s por R$ 297."
+    "oldPrice": "297",
+    "whatsappMessage": "Olá, equipe da VerboVídeo! Tenho interesse em Vídeo Personalizado 60s por R$ 257."
+  },
+  {
+    id: "natal",
+    name: "Combo de 4 ou mais vídeos",
+    duration: "Vídeos de 30 segundos",
+    price: "100",
+    oldPrice: null,
+    badge: "MELHOR VALOR POR VÍDEO",
+    description: "Cada vídeo sai por um valor menor ao contratar o combo.",
+    features: ["1 mascote incluso por vídeo", "Roteiro, locução e edição", "Até 5 ajustes por vídeo"],
+    featured: false,
+    whatsappMessage: "Olá, equipe da VerboVídeo! Tenho interesse no combo de 4 ou mais vídeos."
   }
 ];
 
@@ -378,7 +373,7 @@ const faqs = [
   {
     question: "O mascote está incluso?",
     answer:
-      "O Essencial não inclui personagens. Os vídeos personalizados incluem 1 mascote; cada mascote adicional custa R$ 50.",
+      "Cada vídeo inclui um mascote personalizado, inclusive no combo.",
   },
   {
     question: "Qual é o prazo de produção?",
@@ -399,22 +394,24 @@ const faqs = [
 
 function PricingSection({
   packageWhatsappLinks,
+  quoteWhatsappLink,
   config,
 }: {
   packageWhatsappLinks: Record<string, string>;
+  quoteWhatsappLink: string;
   config: Settings;
 }) {
   return (
     <section className="pricing-section" id="formatos">
       <div className="pricing-heading">
         <p className="section-kicker">ESCOLHA O FORMATO IDEAL</p>
-        <h2>Qualidade profissional em três opções bem definidas.</h2>
+        <h2>Escolha o formato certo para sua empresa.</h2>
         <p>
           Escolha o formato ideal para sua empresa. Os personalizados incluem um mascote; cada mascote extra custa R$ 50. Projetos de maior duração ou complexidade recebem orçamento personalizado.
         </p>
       </div>
       <div className="pricing-grid three-columns">
-        {packages.map((original) => { const item = {...original, price: String(config.prices[original.id as PlanId] / 100)}; return (
+        {packages.filter(item => item.id !== "natal" || promotionActive(config)).map((original) => { const item = {...original, price: String(config.prices[original.id as PlanId] / 100)}; return (
           <article
             className={"price-card " + (item.featured ? "featured-light" : "")}
             key={item.id}
@@ -443,7 +440,7 @@ function PricingSection({
                   {item.price}
                 </strong>
               </div>
-              <small className="price-caption">por vídeo</small>
+              <small className="price-caption">por vídeo{item.id === "natal" ? ` · pedido mínimo de ${money(config.prices.natal * COMBO_MIN_VIDEOS)}` : ""}</small>
             </div>
             <ul>
               {item.features.map((feature) => (
@@ -453,7 +450,7 @@ function PricingSection({
                 </li>
               ))}
             </ul>
-            <a className="plan-whatsapp-cta" href={`/checkout?plano=${item.id}`}>Contratar este vídeo</a>
+            <a className="plan-whatsapp-cta" href={`/checkout?plano=${item.id}`}>{item.id === "natal" ? "Contratar o combo" : "Contratar este vídeo"}</a>
             <a
               className="plan-whatsapp-cta"
               href={packageWhatsappLinks[item.id]}
@@ -461,7 +458,7 @@ function PricingSection({
               rel="noreferrer"
               aria-label={`Falar no WhatsApp sobre ${item.name}`}
             >
-              Quero este vídeo no WhatsApp <span aria-hidden="true">→</span>
+              {item.id === "natal" ? "Quero o combo no WhatsApp" : "Quero este vídeo no WhatsApp"} <span aria-hidden="true">→</span>
             </a>
           </article>
         );})}
@@ -479,7 +476,7 @@ function PricingSection({
         <i />
         <div>
           <strong>PROJETO MAIOR?</strong>
-          <span>Vídeos acima de 60s recebem orçamento personalizado</span>
+          <span><a href={quoteWhatsappLink} target="_blank" rel="noreferrer">Consulte valores para vídeos acima de 60 segundos pelo WhatsApp.</a></span>
         </div>
       </div>
     </section>
@@ -492,9 +489,12 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
   const promotion = promotionActive(config);
   useEffect(() => { api("config").then(r => setConfig(r.settings)).catch(() => {}); }, []);
   useEffect(() => { const el = document.getElementById("formatos"); if (!el) return; const observer = new IntersectionObserver(entries => { if(entries.some(e => e.isIntersecting)){ track("view_item_list"); observer.disconnect(); } }); observer.observe(el); return () => observer.disconnect(); }, []);
-  const [selectedPackage, setSelectedPackage] = useState(
-    "Vídeo Personalizado — 30 segundos — 1 mascote — R$ 197",
-  );
+  const [selectedPackage, setSelectedPackage] = useState("profissional-30");
+  const formatOptions = {
+    "profissional-30": `Vídeo Personalizado — 30 segundos — ${money(config.prices["profissional-30"])}`,
+    "profissional-60": `Vídeo Personalizado — 60 segundos — ${money(config.prices["profissional-60"])}`,
+    ...(promotion ? { natal: `Combo — 4 ou mais vídeos de 30s — ${money(config.prices.natal)} cada` } : {}),
+  };
   const [requestSent, setRequestSent] = useState(false);
   const [activeFilter, setActiveFilter] = useState("Todos");
   const portfolioRef = useRef<HTMLDivElement>(null);
@@ -519,7 +519,7 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
       Object.fromEntries(
         packages.map((item) => [
           item.id,
-          buildWhatsAppUrl(whatsappNumber, `Olá, equipe da VerboVídeo! Tenho interesse em ${item.name} por ${money(config.prices[item.id as PlanId])}.`, attribution),
+          buildWhatsAppUrl(whatsappNumber, `Olá, equipe da VerboVídeo! Tenho interesse em ${item.name} por ${money(config.prices[item.id as PlanId])}${item.id === "natal" ? " por vídeo" : ""}.`, attribution),
         ]),
       ),
     [attribution, config],
@@ -585,7 +585,8 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
     const name = data.get("name")?.toString() ?? "";
     const company = data.get("company")?.toString() ?? "";
     const clientWhatsapp = data.get("whatsapp")?.toString() ?? "";
-    const service = data.get("service")?.toString() ?? "";
+    const option = data.get("service")?.toString() ?? "";
+    const service = Object.entries(formatOptions).find(([id]) => id === option)?.[1] ?? option;
     const message = data.get("message")?.toString() ?? "";
     const body = [
       "Olá, equipe da VerboVídeo! Meu nome é " + name + ".",
@@ -652,10 +653,10 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
 
         <div className="complex-top"><a href={whatsappLink} target="_blank" rel="noreferrer">Projetos de maior duração ou complexidade mediante orçamento personalizado pelo WhatsApp <span aria-hidden="true">↗</span></a></div>
         {holiday && <div className="holiday-marquee" aria-label="Especial de Natal">
-          <a href="#especial-natal" className="holiday-marquee-track" aria-label={`Oferta de Natal: dois ou mais vídeos por ${money(config.prices.natal)} cada`}>
-            {Array.from({length:4}, (_, index) => <span key={index} aria-hidden="true">ESPECIAL DE NATAL <b>✦</b> 2 OU MAIS VÍDEOS DE 30s <b>✦</b> {money(config.prices.natal)} CADA <b>✦</b> 1 MASCOTE INCLUSO POR VÍDEO <b>✦</b></span>)}
+          <a href="#especial-natal" className="holiday-marquee-track" aria-label={`Oferta de Natal: quatro ou mais vídeos por ${money(config.prices.natal)} cada`}>
+            {Array.from({length:4}, (_, index) => <span key={index} aria-hidden="true">ESPECIAL DE NATAL <b>✦</b> 4 OU MAIS VÍDEOS DE 30s <b>✦</b> {money(config.prices.natal)} CADA <b>✦</b> 1 MASCOTE INCLUSO POR VÍDEO <b>✦</b></span>)}
           </a>
-          <a className="holiday-marquee-static" href="#especial-natal">Oferta de Natal: 2 ou mais vídeos de 30s por {money(config.prices.natal)} cada · 1 mascote por vídeo</a>
+          <a className="holiday-marquee-static" href="#especial-natal">Oferta de Natal: 4 ou mais vídeos de 30s por {money(config.prices.natal)} cada · 1 mascote por vídeo</a>
         </div>}
         <section className="hero" id="inicio">
           {holiday && <div className="holiday-sparks" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{left:((i*37)%100)+"%",animationDelay:-(i%9)+"s",animationDuration:8+(i%7)+"s"}}/>)}</div>}
@@ -675,7 +676,7 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
               vontade de agir.
             </p>
             <p className="hero-price-callout">
-              {promotion ? <>Especial de Natal: 2 ou mais vídeos de 30s por <strong>{money(config.prices.natal)} cada.</strong> <span>1 mascote incluso por vídeo.</span> <a href="#especial-natal">Confira a oferta</a></> : <>Vídeos profissionais para sua empresa <strong>a partir de {money(config.prices["essencial-30"])}.</strong></>}
+              {promotion ? <>Especial de Natal: 4 ou mais vídeos de 30s por <strong>{money(config.prices.natal)} cada.</strong> <span>1 mascote incluso por vídeo.</span> <a href="#especial-natal">Confira a oferta</a></> : <>Vídeos profissionais para sua empresa <strong>a partir de {money(config.prices["profissional-30"])}.</strong></>}
               <span>Projetos de maior duração ou complexidade mediante orçamento pelo WhatsApp.</span>
             </p>
 
@@ -746,7 +747,7 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
 
         <section className="proof-bar" aria-label="Diferenciais da VerboVídeo">
           <div>
-            <strong>A PARTIR DE {money(config.prices["essencial-30"])}</strong>
+            <strong>A PARTIR DE {money(config.prices["profissional-30"])}</strong>
             <span>opções para cada objetivo</span>
           </div>
           <i />
@@ -855,8 +856,8 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
           </div>
         </section>
 
-        {promotion && <section className="christmas-offer" id="especial-natal" aria-label="Especial de Natal"><p>OFERTA IMPERDÍVEL DE NATAL</p><h2>2 ou mais vídeos de 30 segundos por apenas <strong>{money(config.prices.natal)} cada</strong></h2><p>1 mascote personalizado incluso em cada vídeo. Roteiro, locução e edição profissional inclusos. Pagamento integral e seguro pelo site. Primeira entrega em até {config.firstDeliveryHours} horas, conforme disponibilidade, confirmação do pagamento, recebimento dos materiais e aprovação do roteiro e mascote.</p><a className="button button-primary" href="/checkout?plano=natal">Quero aproveitar a oferta</a></section>}
-        <PricingSection packageWhatsappLinks={packageWhatsappLinks} config={config} />
+        {promotion && <section className="christmas-offer" id="especial-natal" aria-label="Especial de Natal"><p>OFERTA IMPERDÍVEL DE NATAL</p><h2>4 ou mais vídeos de 30 segundos por apenas <strong>{money(config.prices.natal)} cada</strong></h2><p>1 mascote personalizado incluso em cada vídeo. Roteiro, locução e edição profissional inclusos. Pagamento integral e seguro pelo site. Primeira entrega em até {config.firstDeliveryHours} horas, conforme disponibilidade, confirmação do pagamento, recebimento dos materiais e aprovação do roteiro e mascote.</p><a className="button button-primary" href="/checkout?plano=natal">Quero aproveitar a oferta</a></section>}
+        <PricingSection packageWhatsappLinks={packageWhatsappLinks} quoteWhatsappLink={whatsappLink} config={config} />
         <section className="complex-projects"><h2>Projetos mais complexos? Orçamento personalizado.</h2><p>Vídeos maiores, educativos, institucionais ou produções especiais.</p><a className="button button-primary" href={whatsappLink} target="_blank" rel="noreferrer">Solicitar orçamento pelo WhatsApp</a></section>
 
         <section className="results-section" id="resultados">
@@ -1120,10 +1121,7 @@ export default function Home({ initialConfig = defaults }: { initialConfig?: Set
                   value={selectedPackage}
                   onChange={(event) => setSelectedPackage(event.target.value)}
                 >
-                  <option>Vídeo Essencial — 30 segundos — sem personagens — R$ 99</option>
-                  <option>Vídeo Personalizado — 30 segundos — 1 mascote — R$ 197</option>
-                  <option>Vídeo Personalizado — 60 segundos — 1 mascote — R$ 297</option>
-                  <option>Especial de Natal — 2 ou mais vídeos de 30s — R$ 100 cada</option>
+                  {Object.entries(formatOptions).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
                   <option>Projeto acima de 60 segundos</option>
                   <option>Ainda não sei qual escolher</option>
                 </select>

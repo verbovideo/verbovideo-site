@@ -78,7 +78,7 @@ async function fixture(capacity = 6) {
   ]);
   return { pg, db };
 }
-async function input(db: DB, extras = [0, 0]) {
+async function input(db: DB, extras = [0, 0, 0, 0]) {
   const c = await settings(db);
   return {
     planId: "natal",
@@ -105,8 +105,8 @@ function provider(
   return {
     id: mpId,
     external_reference: id,
-    total_amount: "200.00",
-    total_paid_amount: "200.00",
+    total_amount: "400.00",
+    total_paid_amount: "400.00",
     currency: "BRL",
     status,
     status_detail: status === "processed" ? "accredited" : status,
@@ -116,15 +116,17 @@ function provider(
 }
 
 test("official prices and per-video mascots use integer cents", () => {
-  assert.equal(quote("essencial-30", [0], config).totalCents, 9900);
-  assert.equal(quote("profissional-30", [0, 2], config).totalCents, 49400);
-  assert.equal(quote("profissional-60", [1], config).totalCents, 34700);
-  assert.equal(quote("natal", [1, 0, 2], config).totalCents, 45000);
+  assert.throws(() => quote("essencial-30", [0], config));
+  assert.equal(quote("profissional-30", [0, 2], config).totalCents, 41400);
+  assert.equal(quote("profissional-60", [1], config).totalCents, 30700);
+  assert.equal(quote("natal", [1, 0, 2, 0], config).totalCents, 55000);
 });
 test("promotion minimum, expiry, disabled campaign and complex plans are rejected", () => {
-  assert.throws(() => quote("natal", [0], config));
-  assert.throws(() => quote("natal", [0, 0], { ...config, promotion: false }));
-  assert.throws(() => quote("natal", [0, 0], config, new Date("2101-01-01")));
+  for (const qty of [1, 2, 3]) assert.throws(() => quote("natal", Array(qty).fill(0), config), /pelo menos quatro/);
+  assert.equal(quote("natal", [0, 0, 0, 0], config).totalCents, 40000);
+  assert.equal(quote("natal", [0, 0, 0, 0, 0], config).totalCents, 50000);
+  assert.throws(() => quote("natal", [0, 0, 0, 0], { ...config, promotion: false }));
+  assert.throws(() => quote("natal", [0, 0, 0, 0], config, new Date("2101-01-01")));
   assert.throws(() => quote("complex" as never, [0], config));
   assert.throws(() => quote("essencial-30", [1], config));
   assert.throws(() => quote("natal", [-1, 0], config));
@@ -168,7 +170,7 @@ test("order persistence, idempotency and individual briefs", async () => {
     const b = await createOrder(db, data, key);
     assert.equal(a.id, b.id);
     const details = await orderDetails(db, a.id);
-    assert.equal(details.videos.length, 2);
+    assert.equal(details.videos.length, 4);
     assert.equal(details.payment_status, "pending");
     assert.deepEqual(a.attribution, { utm_source: "test" });
     await assert.rejects(
@@ -189,11 +191,11 @@ test("order persistence, idempotency and individual briefs", async () => {
   }
 });
 test("capacity moves to next date and changed availability needs a new review", async () => {
-  const { pg, db } = await fixture(2);
+  const { pg, db } = await fixture(4);
   try {
     const data = await input(db);
     await createOrder(db, data, randomUUID());
-    const next = await availability(db, 2, await settings(db));
+    const next = await availability(db, 4, await settings(db));
     assert.notEqual(next, data.expectedDay);
     await assert.rejects(
       () => createOrder(db, data, randomUUID()),
@@ -216,7 +218,7 @@ test("capacity zero blocks purchases", async () => {
 });
 test("server verifies value, currency, reference and sandbox environment", () => {
   const data = provider("local");
-  const order = { id: "local", total_cents: 20000, mp_id: "ORDTST123" };
+  const order = { id: "local", total_cents: 40000, mp_id: "ORDTST123" };
   verifyProviderOrder(data, order);
   for (const changed of [
     { currency: "USD" },
@@ -287,20 +289,19 @@ test("Orders API payload uses manual processing and confirmed server prices", ()
   const data = providerPayload(
     {
       id: "a",
-      total_cents: 20000,
+      total_cents: 40000,
       quote: {
         lines: [
-          { name: "Natal", totalCents: 10000 },
-          { name: "Natal", totalCents: 10000 },
+          ...Array.from({ length: 4 }, () => ({ name: "Natal", totalCents: 10000 })),
         ],
       },
     },
     "buyer@example.test",
   );
   assert.equal(data.processing_mode, "manual");
-  assert.equal(data.total_amount, "200.00");
+  assert.equal(data.total_amount, "400.00");
   assert.equal(data.config.online.success_url, "https://example.test/pedido/a");
-  assert.equal(data.items.length, 2);
+  assert.equal(data.items.length, 4);
   assert.throws(() =>
     checkoutUrl({
       ...provider("a"),

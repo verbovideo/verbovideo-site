@@ -12,7 +12,7 @@ Atualizado em 03/12/2026. Este código continua o repositório `verbovideo/verbo
 
 ## Funcionalidades implementadas no código
 
-1. Planos de R$ 99, R$ 197 e R$ 297, promoção de pelo menos dois vídeos a R$ 100 por unidade, extras individuais de R$ 50. Cálculo em centavos no servidor, validação estrita, bloqueio de descontos não previstos e projetos complexos fora do checkout.
+1. Vídeos de 30 segundos de R$ 197 por R$ 157, de 60 segundos de R$ 297 por R$ 257, e combo de pelo menos quatro vídeos de 30 segundos a R$ 100 por unidade (mínimo de R$ 400). O Essencial não aceita novas contratações, extras individuais de R$ 50. Cálculo em centavos no servidor, validação estrita, bloqueio de descontos não previstos e projetos complexos fora do checkout.
 2. Checkout em quatro etapas; cliente, briefing individual, materiais, revisão, aceite versionado e pagamento integral. Disponibilidade e preço são revalidados ao criar o pedido.
 3. PostgreSQL com schema próprio `vv_site`; migração transacional e repetível. Clientes, pedidos, produções, briefings, arquivos, versões, aprovações, ajustes, pagamentos, históricos, capacidade, notificações, administradores, sessões e auditoria.
 4. Orders API do Checkout Pro: `POST /v1/orders`, `type=online`, `processing_mode=manual`, chave de idempotência estável, URLs de retorno e `checkout_url` validada. Nenhum cartão passa pelo servidor do site.
@@ -88,7 +88,7 @@ Para desenvolvimento local, `npm run dev -- --port 3102 --hostname 127.0.0.1`. O
 
 ## Matriz de homologação externa ainda necessária
 
-Criar pedido Pix e cartão de teste; aprovar/recusar/cancelar; repetir webhook; simular timeout de criação; confirmar nenhum status pago por retorno falso; testar acesso cruzado de dois clientes e usuário produtor; enviar/abrir arquivo privado; repetir aprovação e ajustes; testar sexto ajuste e solicitação fora de escopo; baixar final apenas liberado; enviar e-mail e repetir worker; testar reserva concorrente, expiração e replanejamento; testar promoção expirada/desativada, mobile, teclado e movimento reduzido; confirmar nenhum Purchase de sandbox nos anúncios.
+Criar pedido Pix e cartão de teste (quatro vídeos sem extras, total de R$ 400; confirmar que três vídeos não qualificam para o combo); aprovar/recusar/cancelar; repetir webhook; simular timeout de criação; confirmar nenhum status pago por retorno falso; testar acesso cruzado de dois clientes e usuário produtor; enviar/abrir arquivo privado; repetir aprovação e ajustes; testar sexto ajuste e solicitação fora de escopo; baixar final apenas liberado; enviar e-mail e repetir worker; testar reserva concorrente, expiração e replanejamento; testar promoção expirada/desativada, mobile, teclado e movimento reduzido; confirmar nenhum Purchase de sandbox nos anúncios.
 
 ## Referências oficiais consultadas
 

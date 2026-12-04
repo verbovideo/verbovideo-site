@@ -1,6 +1,7 @@
 export const TERMS_VERSION = "2026-12-02";
 export const ADJUSTMENT_TERMS =
   "Estão inclusas até cinco solicitações de ajustes por vídeo, desde que respeitem o roteiro, os personagens e a proposta originalmente aprovados. Alterações que exijam uma nova produção estarão sujeitas a orçamento adicional.";
+export const COMBO_MIN_VIDEOS = 4;
 export const plans = {
   "essencial-30": {
     name: "Vídeo Essencial",
@@ -10,17 +11,17 @@ export const plans = {
   },
   "profissional-30": {
     name: "Vídeo Personalizado",
-    cents: 19700,
+    cents: 15700,
     seconds: 30,
     mascots: 1,
   },
   "profissional-60": {
     name: "Vídeo Personalizado Plus",
-    cents: 29700,
+    cents: 25700,
     seconds: 60,
     mascots: 1,
   },
-  natal: { name: "Oferta de Natal", cents: 10000, seconds: 30, mascots: 1 },
+  natal: { name: "Combo de 4 ou mais vídeos", cents: 10000, seconds: 30, mascots: 1 },
 } as const;
 export type PlanId = keyof typeof plans;
 export type Settings = {
@@ -47,8 +48,8 @@ export const defaults: Settings = {
   extraMascotCents: 5000,
   prices: {
     "essencial-30": 9900,
-    "profissional-30": 19700,
-    "profissional-60": 29700,
+    "profissional-30": 15700,
+    "profissional-60": 25700,
     natal: 10000,
   },
 };
@@ -75,14 +76,14 @@ export function quote(
     throw new Error("Quantidade inválida.");
   if (
     planId === "natal" &&
-    (!promotionActive(settings, now) || extras.length < 2)
+    (!promotionActive(settings, now) || extras.length < COMBO_MIN_VIDEOS)
   )
     throw new Error(
-      "Oferta válida para pelo menos dois vídeos durante a promoção.",
+      "O combo exige pelo menos quatro vídeos de 30 segundos durante a promoção.",
     );
-  if (planId === "essencial-30" && extras.some(Boolean))
+  if (planId === "essencial-30")
     throw new Error(
-      "O Essencial não inclui personagens. Escolha um plano personalizado.",
+      "O Vídeo Essencial não está disponível para novas contratações. Escolha um vídeo personalizado.",
     );
   const plan = plans[planId];
   const unitCents = settings.prices[planId];

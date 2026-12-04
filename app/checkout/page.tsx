@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ADJUSTMENT_TERMS,
+  COMBO_MIN_VIDEOS,
   defaults,
   money,
   plans,
@@ -77,17 +78,23 @@ export default function Checkout() {
   useEffect(() => {
     key.current = crypto.randomUUID();
     const selected = new URLSearchParams(location.search).get("plano");
-    if (selected && Object.hasOwn(plans, selected)) {
+    if (selected && selected !== "essencial-30" && Object.hasOwn(plans, selected)) {
       setPlan(selected as PlanId);
       if (selected === "natal") {
-        setExtras([0, 0]);
-        setBriefs([emptyBrief(), emptyBrief()]);
-        setFiles([[], []]);
+        setExtras(Array(COMBO_MIN_VIDEOS).fill(0));
+        setBriefs(Array.from({ length: COMBO_MIN_VIDEOS }, emptyBrief));
+        setFiles(Array.from({ length: COMBO_MIN_VIDEOS }, () => []));
       }
     }
     api("config")
       .then((r) => {
         setConfig(r.settings);
+        if (selected === "natal" && !promotionActive(r.settings)) {
+          setPlan("profissional-30");
+          setExtras([0]);
+          setBriefs([emptyBrief()]);
+          setFiles([[]]);
+        }
         setAvailable(r.available);
         setLoaded(true);
       })
@@ -98,7 +105,7 @@ export default function Checkout() {
     track("begin_checkout");
   }, []);
   function quantity(count: number) {
-    if (!Number.isInteger(count) || count < 1 || count > 20) return;
+    if (!Number.isInteger(count) || count < (plan === "natal" ? COMBO_MIN_VIDEOS : 1) || count > 20) return;
     setExtras((p) => Array.from({ length: count }, (_, i) => p[i] || 0));
     setBriefs((p) =>
       Array.from({ length: count }, (_, i) => p[i] || emptyBrief()),
@@ -230,12 +237,12 @@ export default function Checkout() {
                 const p = e.target.value as PlanId;
                 setPlan(p);
                 setExtras((a) => a.map(() => 0));
-                if (p === "natal" && extras.length < 2) quantity(2);
+                if (p === "natal" && extras.length < COMBO_MIN_VIDEOS) quantity(COMBO_MIN_VIDEOS);
                 setPriced(null);
               }}
             >
               {Object.entries(plans)
-                .filter(([id]) => id !== "natal" || promotionActive(config))
+                .filter(([id]) => id !== "essencial-30" && (id !== "natal" || promotionActive(config)))
                 .map(([id, p]) => (
                   <option key={id} value={id}>
                     {p.name} · {p.seconds}s ·{" "}
@@ -254,7 +261,7 @@ export default function Checkout() {
             Quantidade de vídeos
             <input
               type="number"
-              min={plan === "natal" ? 2 : 1}
+              min={plan === "natal" ? COMBO_MIN_VIDEOS : 1}
               max={20}
               value={extras.length}
               onChange={(e) => quantity(Number(e.target.value))}

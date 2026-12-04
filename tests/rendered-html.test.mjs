@@ -412,12 +412,15 @@ test("keeps pricing on the full site and removes prices and forms from the landi
 
   assert.match(home, /Sua marca merece ser/);
   assert.doesNotMatch(home, /79,90/);
-  assert.doesNotMatch(home, /R\$ 157|R\$ 257/);
-  assert.match(home, /aria-label="R\$ 99"/);
-  assert.match(home, /aria-label="R\$ 197"/);
-  assert.match(home, /aria-label="R\$ 297"/);
-  assert.doesNotMatch(home, /aria-label="R\$ 497"/);
-  assert.equal((home.match(/<del class="price-old"/g) ?? []).length, 0);
+  assert.match(home, /aria-label="De R\$ 197 por R\$ 157"/);
+  assert.match(home, /aria-label="De R\$ 297 por R\$ 257"/);
+  assert.doesNotMatch(home, /aria-label="R\$ (99|497)"/);
+  assert.equal((home.match(/<del class="price-old"/g) ?? []).length, 2);
+  if (home.includes('id="especial-natal"')) {
+    assert.match(home, /Combo de 4 ou mais vídeos/);
+    assert.match(home, /pedido mínimo de R\$(?:\s|&nbsp;)+400,00/i);
+    assert.match(home, /href="\/checkout\?plano=natal"/);
+  }
   assert.match(home, /id="resultados"/);
   assert.match(home, /href="#resultados"/);
   assert.match(home, /VOX — Visão para criar\. Precisão para entregar\./);
@@ -485,24 +488,9 @@ test("fires lead_created only for links that direct to WhatsApp", async () => {
   const homeWhatsappMessages = homeHrefs
     .filter((href) => href.startsWith("https://wa.me/"))
     .map((href) => (new URL(href).searchParams.get("text") ?? "").replaceAll("\u00a0", " "));
-  assert.ok(
-    homeWhatsappMessages.some((message) =>
-      message.includes("Vídeo Essencial 30s") &&
-      message.includes("R$ 99"),
-    ),
-  );
-  assert.ok(
-    homeWhatsappMessages.some((message) =>
-      message.includes("Vídeo Personalizado 30s") &&
-      message.includes("R$ 197"),
-    ),
-  );
-  assert.ok(
-    homeWhatsappMessages.some((message) =>
-      message.includes("Vídeo Personalizado Plus") &&
-      message.includes("R$ 297"),
-    ),
-  );
+  assert.ok(homeWhatsappMessages.some((message) => message.includes("R$ 157")));
+  assert.ok(homeWhatsappMessages.some((message) => message.includes("R$ 257")));
+  if (home.includes('id="especial-natal"')) assert.ok(homeWhatsappMessages.some((message) => message.includes("4 ou mais vídeos") && message.includes("R$ 100")));
 
   const landingWhatsappMessages = landingWhatsappHrefs.map(
     (href) => new URL(href).searchParams.get("text") ?? "",
