@@ -412,12 +412,13 @@ test("keeps pricing on the full site and removes prices and forms from the landi
 
   assert.match(home, /Vídeos profissionais para sua empresa/);
   assert.doesNotMatch(home, /79,90/);
-  assert.doesNotMatch(home, /R\$ 157|R\$ 257/);
-  assert.match(home, /a partir de R\$ 197/);
-  assert.match(home, /aria-label="R\$ 197"/);
-  assert.match(home, /aria-label="R\$ 297"/);
-  assert.match(home, /aria-label="R\$ 497"/);
-  assert.equal((home.match(/<del class="price-old"/g) ?? []).length, 0);
+  assert.match(home, /aria-label="De R\$ 197 por R\$ 157"/);
+  assert.match(home, /aria-label="De R\$ 297 por R\$ 257"/);
+  assert.doesNotMatch(home, /aria-label="R\$ (99|497)"/);
+  assert.equal((home.match(/<del class="price-old"/g) ?? []).length, 2);
+  assert.match(home, /Combo de 4 ou mais vídeos/);
+  assert.match(home, /pedido mínimo: R\$ 400/i);
+  assert.match(home, /aria-label="R\$ 100"/);
   assert.match(home, /id="resultados"/);
   assert.match(home, /href="#resultados"/);
   assert.match(home, /VOX — Visão para criar\. Precisão para entregar\./);
@@ -485,24 +486,9 @@ test("fires lead_created only for links that direct to WhatsApp", async () => {
   const homeWhatsappMessages = homeHrefs
     .filter((href) => href.startsWith("https://wa.me/"))
     .map((href) => new URL(href).searchParams.get("text") ?? "");
-  assert.ok(
-    homeWhatsappMessages.some((message) =>
-      message.includes("Vídeo Essencial de 30 segundos") &&
-      message.includes("R$ 197"),
-    ),
-  );
-  assert.ok(
-    homeWhatsappMessages.some((message) =>
-      message.includes("Vídeo Profissional de 30 segundos com até 2 personagens") &&
-      message.includes("R$ 297"),
-    ),
-  );
-  assert.ok(
-    homeWhatsappMessages.some((message) =>
-      message.includes("Vídeo Profissional de 60 segundos com até 3 personagens") &&
-      message.includes("R$ 497"),
-    ),
-  );
+  assert.ok(homeWhatsappMessages.some((message) => message.includes("R$ 157")));
+  assert.ok(homeWhatsappMessages.some((message) => message.includes("R$ 257")));
+  assert.ok(homeWhatsappMessages.some((message) => message.includes("4 ou mais vídeos") && message.includes("R$ 100")));
 
   const landingWhatsappMessages = landingWhatsappHrefs.map(
     (href) => new URL(href).searchParams.get("text") ?? "",

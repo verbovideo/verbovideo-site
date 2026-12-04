@@ -303,66 +303,40 @@ const filters = [
 
 const packages = [
   {
-    id: "essencial-30",
-    name: "Vídeo Essencial 30s",
-    duration: "30 segundos • 1 mascote",
-    price: "197",
-    oldPrice: null,
-    badge: "PARA COMEÇAR",
-    description:
-      "Para empresas que querem divulgar produtos ou serviços com um mascote próprio, qualidade profissional e acabamento de cinema.",
-    features: [
-      "1 mascote ou avatar personalizado",
-      "Até 6 cenas",
-      "Roteiro e locução profissional",
-      "Edição, trilha e identidade visual",
-      "Até 3 ajustes no vídeo",
-    ],
-    featured: false,
-    whatsappMessage:
-      "Olá, equipe da VerboVídeo! Vim pelo site e tenho interesse no Vídeo Essencial de 30 segundos por R$ 197.",
-  },
-  {
     id: "profissional-30",
-    name: "Vídeo Profissional 30s",
-    duration: "30 segundos • até 2 personagens",
-    price: "297",
-    oldPrice: null,
+    name: "Vídeo Personalizado 30s",
+    duration: "30 segundos • 1 mascote",
+    price: "157",
+    oldPrice: "197",
     badge: "MAIS ESCOLHIDO",
-    description:
-      "Uma cena com diálogo entre personagens criados para a sua marca, pensada para anúncios que prendem a atenção.",
-    features: [
-      "Até 2 personagens personalizados",
-      "Cenas livres com diálogo",
-      "Roteiro de anúncio com gancho nos 3 primeiros segundos",
-      "Locução, edição, trilha e identidade visual",
-      "Imagem do mascote em PNG para as redes",
-      "Até 5 ajustes no vídeo",
-    ],
+    description: "Uma produção publicitária curta para destacar sua empresa, produto ou serviço.",
+    features: ["1 mascote personalizado", "Roteiro e locução profissional", "Edição, trilha e identidade visual", "Até 5 ajustes no vídeo"],
     featured: true,
-    whatsappMessage:
-      "Olá, equipe da VerboVídeo! Vim pelo site e tenho interesse no Vídeo Profissional de 30 segundos com até 2 personagens por R$ 297.",
+    whatsappMessage: "Olá, equipe da VerboVídeo! Vim pelo site e quero contratar o vídeo de 30 segundos por R$ 157.",
   },
   {
     id: "profissional-60",
-    name: "Vídeo Profissional 60s",
-    duration: "60 segundos • até 3 personagens",
-    price: "497",
-    oldPrice: null,
+    name: "Vídeo Personalizado 60s",
+    duration: "60 segundos • 1 mascote",
+    price: "257",
+    oldPrice: "297",
     badge: "APRESENTAÇÃO COMPLETA",
-    description:
-      "Mais tempo para desenvolver a apresentação da empresa, do produto ou serviço com profundidade e força comercial.",
-    features: [
-      "Até 3 personagens personalizados",
-      "Cenas livres com diálogo",
-      "Roteiro aprofundado",
-      "Locução, edição, trilha e identidade visual",
-      "Imagem do mascote em PNG para as redes",
-      "Até 8 ajustes no vídeo",
-    ],
+    description: "Mais tempo para apresentar sua empresa, produto ou serviço com detalhes.",
+    features: ["1 mascote personalizado", "Roteiro e locução profissional", "Edição, trilha e identidade visual", "Até 5 ajustes no vídeo"],
     featured: false,
-    whatsappMessage:
-      "Olá, equipe da VerboVídeo! Vim pelo site e tenho interesse no Vídeo Profissional de 60 segundos com até 3 personagens por R$ 497.",
+    whatsappMessage: "Olá, equipe da VerboVídeo! Vim pelo site e quero contratar o vídeo de 60 segundos por R$ 257.",
+  },
+  {
+    id: "combo-4",
+    name: "Combo de 4 ou mais vídeos",
+    duration: "Vídeos de 30 segundos",
+    price: "100",
+    oldPrice: null,
+    badge: "MELHOR VALOR POR VÍDEO",
+    description: "A partir de 4 vídeos, cada um sai por R$ 100. Pedido mínimo: R$ 400.",
+    features: ["1 mascote incluso por vídeo", "Roteiro, locução e edição", "Até 5 ajustes por vídeo"],
+    featured: false,
+    whatsappMessage: "Olá, equipe da VerboVídeo! Vim pelo site e tenho interesse no combo de 4 ou mais vídeos de 30 segundos por R$ 100 cada.",
   },
 ];
 
@@ -386,7 +360,7 @@ const faqs = [
   {
     question: "O mascote está incluso?",
     answer:
-      "Sim, em todos os formatos. O Essencial inclui 1 mascote ou avatar personalizado, o Profissional 30s inclui até 2 personagens e o Profissional 60s até 3. Personagens adicionais recebem orçamento conforme o projeto.",
+      "Sim. Cada vídeo inclui um mascote personalizado, inclusive no combo. Consulte nossa equipe para incluir personagens adicionais.",
   },
   {
     question: "Qual é o prazo de produção?",
@@ -401,14 +375,16 @@ const faqs = [
   {
     question: "Posso pedir alterações?",
     answer:
-      "Sim. O Essencial inclui até 3 ajustes, o Profissional 30s até 5 e o Profissional 60s até 8, mantendo o roteiro e os personagens já aprovados.",
+      "Sim. São até 5 ajustes por vídeo, mantendo o roteiro e os personagens já aprovados.",
   },
 ];
 
 function PricingSection({
   packageWhatsappLinks,
+  quoteWhatsappLink,
 }: {
   packageWhatsappLinks: Record<string, string>;
+  quoteWhatsappLink: string;
 }) {
   return (
     <section className="pricing-section" id="formatos">
@@ -416,9 +392,7 @@ function PricingSection({
         <p className="section-kicker">ESCOLHA O FORMATO IDEAL</p>
         <h2>Qualidade profissional em três opções bem definidas.</h2>
         <p>
-          Todos os formatos incluem mascote personalizado. Escolha quantos
-          personagens a sua história precisa. Se tiver dúvida, nossa equipe
-          orienta você pelo WhatsApp.
+          Todos os formatos incluem um mascote personalizado por vídeo. Para vídeos com mais de 60 segundos, consulte nosso atendimento pelo WhatsApp.
         </p>
       </div>
       <div className="pricing-grid three-columns">
@@ -468,7 +442,7 @@ function PricingSection({
               rel="noreferrer"
               aria-label={`Falar no WhatsApp sobre ${item.name} por R$ ${item.price}`}
             >
-              Quero este vídeo no WhatsApp <span aria-hidden="true">→</span>
+              {item.id === "combo-4" ? "Quero o combo no WhatsApp" : "Quero este vídeo no WhatsApp"} <span aria-hidden="true">→</span>
             </a>
           </article>
         ))}
@@ -486,7 +460,7 @@ function PricingSection({
         <i />
         <div>
           <strong>PROJETO MAIOR?</strong>
-          <span>Vídeos acima de 60s recebem orçamento personalizado</span>
+          <span><a href={quoteWhatsappLink} target="_blank" rel="noreferrer">Consulte valores para vídeos acima de 60 segundos pelo WhatsApp.</a></span>
         </div>
       </div>
     </section>
@@ -495,7 +469,7 @@ function PricingSection({
 
 export default function Home() {
   const [selectedPackage, setSelectedPackage] = useState(
-    "Vídeo Profissional — 30 segundos — até 2 personagens — R$ 297",
+    "Vídeo Personalizado — 30 segundos — R$ 157",
   );
   const [requestSent, setRequestSent] = useState(false);
   const [activeFilter, setActiveFilter] = useState("Todos");
@@ -641,7 +615,7 @@ export default function Home() {
               vontade de agir.
             </p>
             <p className="hero-price-callout">
-              Vídeos profissionais para sua empresa <strong>a partir de R$ 197.</strong>
+              Vídeos profissionais para sua empresa <strong>a partir de R$ 157.</strong>
               <span>Todos com mascote personalizado, de 1 a 3 personagens.</span>
             </p>
 
@@ -711,7 +685,7 @@ export default function Home() {
 
         <section className="proof-bar" aria-label="Diferenciais da VerboVídeo">
           <div>
-            <strong>A PARTIR DE R$ 197</strong>
+            <strong>A PARTIR DE R$ 157</strong>
             <span>opções para cada objetivo</span>
           </div>
           <i />
@@ -813,7 +787,7 @@ export default function Home() {
           </div>
         </section>
 
-        <PricingSection packageWhatsappLinks={packageWhatsappLinks} />
+        <PricingSection packageWhatsappLinks={packageWhatsappLinks} quoteWhatsappLink={whatsappLink} />
 
         <section className="results-section" id="resultados">
           <div className="results-heading">
@@ -1076,9 +1050,9 @@ export default function Home() {
                   value={selectedPackage}
                   onChange={(event) => setSelectedPackage(event.target.value)}
                 >
-                  <option>Vídeo Essencial — 30 segundos — 1 mascote — R$ 197</option>
-                  <option>Vídeo Profissional — 30 segundos — até 2 personagens — R$ 297</option>
-                  <option>Vídeo Profissional — 60 segundos — até 3 personagens — R$ 497</option>
+                  <option>Vídeo Personalizado — 30 segundos — R$ 157</option>
+                  <option>Vídeo Personalizado — 60 segundos — R$ 257</option>
+                  <option>Combo — 4 ou mais vídeos de 30 segundos — R$ 100 cada</option>
                   <option>Projeto acima de 60 segundos</option>
                   <option>Ainda não sei qual escolher</option>
                 </select>
