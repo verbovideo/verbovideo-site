@@ -94,7 +94,7 @@ export default function VideoPublicitarioPage() {
           <WhatsAppButton>Quero criar meu vídeo</WhatsAppButton>
           <ul className={styles.heroProof} aria-label="Diferenciais da VerboVídeo">
             <li>Produção personalizada</li>
-            <li>Atendimento para todo o Brasil</li>
+            <li>Atendimento no Brasil e no exterior</li>
           </ul>
         </div>
       </section>
@@ -103,7 +103,7 @@ export default function VideoPublicitarioPage() {
         <div className={styles.sectionHeading}>
           <p>PROVA VISUAL</p>
           <h2 id="portfolio-title">Veja alguns vídeos criados pela VerboVídeo.</h2>
-          <span>Produções para diferentes empresas, objetivos e mercados.</span>
+          <span>Uma amostra das centenas de projetos que já entregamos, para empresas de todos os segmentos.</span>
         </div>
 
         <div className={styles.portfolioGrid}>
@@ -174,7 +174,7 @@ export default function VideoPublicitarioPage() {
       </section>
 
       <footer className={styles.footer}>
-        © 2026 VerboVídeo • João Pessoa — PB • Atendimento em todo o Brasil
+        © 2026 VerboVídeo • João Pessoa — PB • Atendimento no Brasil e no exterior
       </footer>
 
       <a
