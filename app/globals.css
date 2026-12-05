@@ -2257,6 +2257,76 @@ a {
 .price-card .plan-whatsapp-cta:hover,
 .price-card .plan-whatsapp-cta:focus-visible { transform: translateY(-2px); }
 
+/* Pagamento pelo Mercado Pago: o botão de pagar vira a ação principal do card
+   e o WhatsApp fica como opção secundária logo abaixo. */
+.price-card .plan-pay-form {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.price-card .plan-pay-form + .plan-whatsapp-cta {
+  margin-top: 10px;
+  border: 1px solid #dce5ef;
+  background: #f7fafe;
+  color: #16314f;
+  box-shadow: none;
+}
+
+.plan-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #48675a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.plan-field select,
+.plan-field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid #d9e3ee;
+  border-radius: 12px;
+  background: #f7fafe;
+  color: #16314f;
+  font: inherit;
+  /* 16px evita o zoom automático do iPhone ao tocar no campo. */
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.plan-pay-cta {
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0aa862, #078a4f);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(7, 142, 83, .2);
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.plan-pay-cta span { font-size: 15px; font-weight: 900; }
+.plan-pay-cta small { font-size: 11px; font-weight: 700; opacity: .9; }
+.plan-pay-cta:hover,
+.plan-pay-cta:focus-visible { transform: translateY(-2px); }
+.plan-pay-cta:disabled { cursor: progress; opacity: .75; transform: none; }
+
 .payment-strip {
   margin-top: 35px;
   padding: 24px 28px;

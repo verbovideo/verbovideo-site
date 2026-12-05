@@ -5,6 +5,14 @@ import {
   buildWhatsAppUrl,
   captureCampaignAttribution,
 } from "./campaign-attribution";
+import {
+  COMBO_MAXIMO,
+  COMBO_MINIMO,
+  formatarReais,
+  PARCELAS_MAXIMAS,
+  pacotesPagamento,
+  type PacoteId,
+} from "../lib/pagamento-catalogo";
 import { trackGoogleAnalyticsFormLead } from "./google-analytics";
 import { trackMetaPixelLead } from "./meta-pixel";
 import { trackOpenAiAdsLead } from "./openai-ads";
@@ -365,12 +373,12 @@ const faqs = [
   {
     question: "Qual é o prazo de produção?",
     answer:
-      "A entrega acontece em até 3 dias úteis após a confirmação da entrada, o recebimento das informações e a aprovação do roteiro.",
+      "A entrega acontece em até 3 dias úteis após a confirmação do pagamento, o recebimento das informações e a aprovação do roteiro.",
   },
   {
     question: "Como funciona o pagamento?",
     answer:
-      "No Pix, 50% na entrada e 50% somente após a aprovação final. No cartão, o pagamento é feito no início e pode ser dividido em até 3 vezes sem juros.",
+      "Pelo site, você paga o valor total com segurança pelo Mercado Pago: no Pix ou no cartão em até 3 vezes sem juros. Depois do pagamento, é só enviar as informações do vídeo pelo WhatsApp.",
   },
   {
     question: "Posso pedir alterações?",
@@ -378,6 +386,90 @@ const faqs = [
       "Sim. São até 5 ajustes por vídeo, mantendo o roteiro e os personagens já aprovados.",
   },
 ];
+
+// Botão de pagamento do pacote: envia para /api/pagamento, que abre o
+// Checkout Pro do Mercado Pago (Pix ou cartão, valor total).
+function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
+  const pacote = pacotesPagamento[packageId];
+  const [quantity, setQuantity] = useState(COMBO_MINIMO);
+  const [open, setOpen] = useState(false);
+  const [sending, setSending] = useState(false);
+  const total = pacote.precoUnitario * (pacote.combo ? quantity : 1);
+  const emailId = `email-pagamento-${packageId}`;
+
+  // Ao voltar do Mercado Pago pelo botão "voltar", reativa o botão.
+  useEffect(() => {
+    const reset = () => setSending(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  return (
+    <form
+      className={"plan-pay-form" + (open ? " is-open" : "")}
+      method="post"
+      action="/api/pagamento"
+      onSubmit={(event) => {
+        // Primeiro clique: mostra o e-mail (e a quantidade, no combo).
+        if (!open) {
+          event.preventDefault();
+          setOpen(true);
+          return;
+        }
+        setSending(true);
+      }}
+    >
+      <input type="hidden" name="pacote" value={packageId} />
+      {open ? (
+        <>
+          {pacote.combo ? (
+            <label className="plan-field">
+              <span>Quantidade de vídeos</span>
+              <select
+                name="quantidade"
+                value={quantity}
+                onChange={(event) => setQuantity(Number(event.target.value))}
+              >
+                {Array.from(
+                  { length: COMBO_MAXIMO - COMBO_MINIMO + 1 },
+                  (_, index) => COMBO_MINIMO + index,
+                ).map((value) => (
+                  <option key={value} value={value}>
+                    {value} vídeos — {formatarReais(value * pacote.precoUnitario)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <label className="plan-field" htmlFor={emailId}>
+            <span>Seu e-mail (recebe o comprovante)</span>
+            <input
+              id={emailId}
+              name="email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              maxLength={128}
+              placeholder="voce@empresa.com.br"
+              required
+              autoFocus
+            />
+          </label>
+        </>
+      ) : null}
+      <button className="plan-pay-cta" type="submit" disabled={sending}>
+        <span>
+          {sending
+            ? "Abrindo o pagamento…"
+            : open
+              ? `Ir para o pagamento — ${formatarReais(total)}`
+              : `Pagar ${formatarReais(total)}`}
+        </span>
+        <small>Pix ou cartão em até {PARCELAS_MAXIMAS}x sem juros · Mercado Pago</small>
+      </button>
+    </form>
+  );
+}
 
 function PricingSection({
   packageWhatsappLinks,
@@ -435,6 +527,7 @@ function PricingSection({
                 </li>
               ))}
             </ul>
+            <PlanPaymentForm packageId={item.id as PacoteId} />
             <a
               className="plan-whatsapp-cta"
               href={packageWhatsappLinks[item.id]}
@@ -450,12 +543,12 @@ function PricingSection({
       <div className="payment-strip">
         <div>
           <strong>PIX</strong>
-          <span>50% na entrada e 50% após a aprovação final</span>
+          <span>Valor total, com aprovação na hora pelo Mercado Pago</span>
         </div>
         <i />
         <div>
           <strong>CARTÃO</strong>
-          <span>Pagamento no início em até 3x sem juros</span>
+          <span>Valor total em até 3x sem juros pelo Mercado Pago</span>
         </div>
         <i />
         <div>
