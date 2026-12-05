@@ -38,6 +38,22 @@ export const pacotesPagamento: Record<PacoteId, Pacote> = {
   },
 };
 
+// Formato (proporção) do vídeo, escolhido no checkout. O preço é o mesmo em qualquer formato.
+export const formatosDeVideo = {
+  vertical: { rotulo: "Vertical 9:16", uso: "Reels, Stories, TikTok e status" },
+  horizontal: { rotulo: "Horizontal 16:9", uso: "YouTube, site e TV" },
+  quadrado: { rotulo: "Quadrado 1:1", uso: "Feed do Instagram e Facebook" },
+  "a-combinar": { rotulo: "A combinar", uso: "Definimos juntos depois do pagamento" },
+} as const;
+
+export type FormatoId = keyof typeof formatosDeVideo;
+
+export const FORMATO_PADRAO: FormatoId = "vertical";
+
+function ehFormato(valor: string): valor is FormatoId {
+  return Object.prototype.hasOwnProperty.call(formatosDeVideo, valor);
+}
+
 export type Pedido = {
   pacote: PacoteId;
   titulo: string;
@@ -45,6 +61,7 @@ export type Pedido = {
   quantidade: number;
   precoUnitario: number;
   total: number;
+  formato: FormatoId;
 };
 
 function ehPacote(valor: string): valor is PacoteId {
@@ -52,9 +69,16 @@ function ehPacote(valor: string): valor is PacoteId {
 }
 
 /** Monta o pedido a partir do formulário. Retorna null se algo for inválido. */
-export function montarPedido(pacote: unknown, quantidade: unknown): Pedido | null {
+export function montarPedido(pacote: unknown, quantidade: unknown, formato?: unknown): Pedido | null {
   if (typeof pacote !== "string" || !ehPacote(pacote)) return null;
   const item = pacotesPagamento[pacote];
+
+  // Sem formato (ex.: página aberta antes da atualização do site) fica "a combinar".
+  let formatoEscolhido: FormatoId = "a-combinar";
+  if (formato !== undefined && formato !== null) {
+    if (typeof formato !== "string" || !ehFormato(formato)) return null;
+    formatoEscolhido = formato;
+  }
 
   let qtd = 1;
   if (item.combo) {
@@ -71,6 +95,7 @@ export function montarPedido(pacote: unknown, quantidade: unknown): Pedido | nul
     quantidade: qtd,
     precoUnitario: item.precoUnitario,
     total: qtd * item.precoUnitario,
+    formato: formatoEscolhido,
   };
 }
 

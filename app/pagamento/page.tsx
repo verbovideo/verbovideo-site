@@ -153,7 +153,7 @@ export default async function PaginaPagamento({
 
   const mensagem =
     situacao === "aprovado" && pagamento
-      ? `Olá, equipe da VerboVídeo! Acabei de pagar pelo site: ${pagamento.descricao}, ${formatarReais(pagamento.valor)}. Pedido ${pagamento.referencia}. Quero enviar as informações do vídeo.`
+      ? `Olá, equipe da VerboVídeo! Acabei de pagar pelo site: ${pagamento.descricao}, ${formatarReais(pagamento.valor)}. Pedido ${pagamento.referencia}.${pagamento.formato ? ` Formato: ${pagamento.formato}.` : ""} Quero enviar as informações do vídeo.`
       : pagamento
         ? `Olá, equipe da VerboVídeo! Estou com uma dúvida sobre o pagamento do pedido ${pagamento.referencia} feito pelo site.`
         : "Olá, equipe da VerboVídeo! Estou com uma dúvida sobre o pagamento pelo site.";
@@ -200,6 +200,12 @@ export default async function PaginaPagamento({
               <div>
                 <dt>Forma</dt>
                 <dd>{pagamento.forma}</dd>
+              </div>
+            ) : null}
+            {pagamento.formato ? (
+              <div>
+                <dt>Formato do vídeo</dt>
+                <dd>{pagamento.formato}</dd>
               </div>
             ) : null}
             {pagamento.whatsapp ? (

@@ -5,6 +5,7 @@
 
 import { randomBytes } from "node:crypto";
 import {
+  formatosDeVideo,
   PARCELAS_MAXIMAS,
   PARCELAS_SEM_JUROS,
   type Pedido,
@@ -14,6 +15,7 @@ import {
 export type ContatoDoCliente = { email: string; whatsapp: WhatsApp };
 
 const MARCA_DO_CONTATO = "Contato do cliente — WhatsApp: ";
+const MARCA_DO_FORMATO = "Formato: ";
 
 function apiBase() {
   // Só para testes locais: permite apontar para um simulador em localhost.
@@ -117,8 +119,10 @@ export async function criarCheckout(
   registrarContaUmaVez();
   const { email, whatsapp } = contato;
   // O site não guarda dados: o WhatsApp vai junto com o pedido e aparece no Mercado Pago.
+  // O formato vem antes do contato para nunca ser cortado pelo limite de 256 caracteres.
+  const formato = formatosDeVideo[pedido.formato].rotulo;
   const descricaoComContato =
-    `${pedido.descricao} · ${MARCA_DO_CONTATO}${whatsapp.formatado} · E-mail: ${email}`.slice(0, 256);
+    `${pedido.descricao} · ${MARCA_DO_FORMATO}${formato} · ${MARCA_DO_CONTATO}${whatsapp.formatado} · E-mail: ${email}`.slice(0, 256);
   const retorno = `${origem}/pagamento`;
   const formasDePagamento = {
     max_installments: PARCELAS_MAXIMAS,
@@ -221,8 +225,11 @@ export type PedidoConsultado = {
   parcelas: number;
   descricao: string;
   whatsapp: string | null;
+  formato: string | null;
   teste: boolean;
 };
+
+const ROTULOS_DE_FORMATO: readonly string[] = Object.values(formatosDeVideo).map((f) => f.rotulo);
 
 /** Consulta o pedido direto no Mercado Pago (a URL de retorno não é prova de pagamento). */
 export async function consultarPedido(id: string): Promise<PedidoConsultado | null> {
@@ -275,6 +282,9 @@ export async function consultarPedido(id: string): Promise<PedidoConsultado | nu
   else if (metodo?.type === "debit_card") forma = "Cartão de débito";
   else if (metodo?.type === "account_money") forma = "Saldo Mercado Pago";
 
+  const descricaoDoItem = dados.items?.[0]?.description ?? "";
+  const formatoNaDescricao = descricaoDoItem.split(MARCA_DO_FORMATO)[1]?.split(" · ")[0] ?? "";
+
   return {
     situacao,
     valor: situacao === "aprovado" ? pago : total,
@@ -282,8 +292,9 @@ export async function consultarPedido(id: string): Promise<PedidoConsultado | nu
     forma,
     parcelas: metodo?.installments ?? 1,
     descricao: dados.items?.[0]?.title ?? "Vídeo VerboVídeo",
-    whatsapp:
-      dados.items?.[0]?.description?.split(MARCA_DO_CONTATO)[1]?.match(/^\(\d{2}\) \d{4,5}-\d{4}/)?.[0] ?? null,
+    whatsapp: descricaoDoItem.split(MARCA_DO_CONTATO)[1]?.match(/^\(\d{2}\) \d{4,5}-\d{4}/)?.[0] ?? null,
+    // Só aceita um dos rótulos conhecidos (o texto vem do Mercado Pago, não é exibido livremente).
+    formato: ROTULOS_DE_FORMATO.includes(formatoNaDescricao) ? formatoNaDescricao : null,
     teste: Boolean(dados.id?.startsWith("ORDTST")),
   };
 }

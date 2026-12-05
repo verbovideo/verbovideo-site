@@ -2491,6 +2491,94 @@ a {
   text-transform: uppercase;
 }
 
+/* Formato do vídeo no checkout: vertical, horizontal, quadrado ou a combinar */
+.plan-format {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.plan-format legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: #48675a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.plan-format-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.plan-format-option {
+  position: relative;
+  min-height: 46px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #d9e3ee;
+  border-radius: 12px;
+  background: #f7fafe;
+  color: #16314f;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.plan-format-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.plan-format-option.is-selected {
+  border-color: #079455;
+  background: #eafff3;
+  box-shadow: 0 0 0 1px #079455 inset;
+}
+
+.plan-format-option:has(input:focus-visible) {
+  outline: 2px solid #1477ed;
+  outline-offset: 2px;
+}
+
+.plan-format-shape {
+  flex: none;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  opacity: .75;
+}
+
+.plan-format-option.is-selected .plan-format-shape {
+  color: #079455;
+  opacity: 1;
+}
+
+.shape-vertical { width: 12px; height: 20px; }
+.shape-horizontal { width: 22px; height: 13px; }
+.shape-quadrado { width: 16px; height: 16px; }
+.shape-a-combinar {
+  width: 18px;
+  height: 18px;
+  border-style: dashed;
+  border-radius: 50%;
+}
+
+.plan-format-hint {
+  margin-top: 6px;
+  display: block;
+  color: #5e7189;
+  font-size: 12px;
+}
+
 .plan-field select,
 .plan-field input {
   width: 100%;

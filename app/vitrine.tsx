@@ -7,8 +7,11 @@ import { useEffect, useState } from "react";
 import {
   COMBO_MAXIMO,
   COMBO_MINIMO,
+  FORMATO_PADRAO,
   formatarReais,
+  formatosDeVideo,
   mascararWhatsApp,
+  type FormatoId,
   PARCELAS_MAXIMAS,
   PARCELAS_SEM_JUROS,
   pacotesPagamento,
@@ -50,6 +53,11 @@ export const faqs = [
   {
     question: "Qual é o prazo de produção?",
     answer: `A entrega acontece em até ${PRAZO_DE_ENTREGA} após a confirmação do pagamento, o recebimento das informações e a aprovação do roteiro.`,
+  },
+  {
+    question: "Posso escolher vídeo vertical ou horizontal?",
+    answer:
+      "Sim, pelo mesmo preço. Na hora do pagamento você escolhe: vertical (9:16) para Reels, Stories, TikTok e status; horizontal (16:9) para YouTube, site e TV; ou quadrado (1:1) para o feed. Se ainda não souber, escolha “a combinar” e definimos juntos.",
   },
   {
     question: "Vocês atendem o meu segmento?",
@@ -367,6 +375,7 @@ export function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [whatsapp, setWhatsapp] = useState("");
+  const [formato, setFormato] = useState<FormatoId>(FORMATO_PADRAO);
   const total = pacote.precoUnitario * (pacote.combo ? quantity : 1);
   const emailId = `email-pagamento-${packageId}`;
   const whatsappId = `whatsapp-pagamento-${packageId}`;
@@ -384,7 +393,7 @@ export function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
       method="post"
       action="/api/pagamento"
       onSubmit={(event) => {
-        // Primeiro clique: mostra WhatsApp e e-mail (e a quantidade, no combo).
+        // Primeiro clique: mostra formato, WhatsApp e e-mail (e a quantidade, no combo).
         if (!open) {
           event.preventDefault();
           setOpen(true);
@@ -420,6 +429,25 @@ export function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
               </select>
             </label>
           ) : null}
+          <fieldset className="plan-format">
+            <legend>Formato do vídeo</legend>
+            <div className="plan-format-options">
+              {(Object.keys(formatosDeVideo) as FormatoId[]).map((id) => (
+                <label key={id} className={"plan-format-option" + (formato === id ? " is-selected" : "")}>
+                  <input
+                    type="radio"
+                    name="formato"
+                    value={id}
+                    checked={formato === id}
+                    onChange={() => setFormato(id)}
+                  />
+                  <span className={"plan-format-shape shape-" + id} aria-hidden="true" />
+                  <span className="plan-format-name">{formatosDeVideo[id].rotulo}</span>
+                </label>
+              ))}
+            </div>
+            <small className="plan-format-hint">{formatosDeVideo[formato].uso}</small>
+          </fieldset>
           <label className="plan-field" htmlFor={whatsappId}>
             <span>Seu WhatsApp com DDD (para a prévia e o contato)</span>
             <input
