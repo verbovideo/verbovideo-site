@@ -1,4 +1,4 @@
-import { montarPedido } from "../../../lib/pagamento-catalogo";
+import { montarPedido, normalizarWhatsApp } from "../../../lib/pagamento-catalogo";
 import {
   criarCheckout,
   emailValido,
@@ -26,10 +26,12 @@ export async function POST(request: Request) {
 
   const pedido = montarPedido(formulario.get("pacote"), formulario.get("quantidade"));
   const email = String(formulario.get("email") ?? "").trim().toLowerCase();
-  if (!pedido || !emailValido(email)) return voltarPara(origem, "/pagamento?erro=pedido");
+  // WhatsApp e e-mail são obrigatórios: é por eles que a equipe envia a prévia e fala com o cliente.
+  const whatsapp = normalizarWhatsApp(formulario.get("whatsapp"));
+  if (!pedido || !emailValido(email) || !whatsapp) return voltarPara(origem, "/pagamento?erro=pedido");
 
   try {
-    const link = await criarCheckout(pedido, email, origem, novaReferencia());
+    const link = await criarCheckout(pedido, { email, whatsapp }, origem, novaReferencia());
     return Response.redirect(link, 303);
   } catch (erro) {
     console.error("[pagamento]", erro instanceof Error ? erro.message : erro);

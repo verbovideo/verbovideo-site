@@ -74,6 +74,39 @@ export function montarPedido(pacote: unknown, quantidade: unknown): Pedido | nul
   };
 }
 
+export type WhatsApp = { ddd: string; numero: string; formatado: string };
+
+function soDigitosDoWhatsApp(valor: string) {
+  let digitos = valor.replace(/\D/g, "");
+  // Aceita o número com o código do Brasil (+55) na frente.
+  if (digitos.length > 11 && digitos.startsWith("55")) digitos = digitos.slice(2);
+  return digitos;
+}
+
+/** Formata enquanto o cliente digita: (83) 99999-9999. */
+export function mascararWhatsApp(valor: string) {
+  const digitos = soDigitosDoWhatsApp(valor).slice(0, 11);
+  if (!digitos) return "";
+  if (digitos.length <= 2) return `(${digitos}`;
+  const ddd = digitos.slice(0, 2);
+  const resto = digitos.slice(2);
+  if (resto.length <= 4) return `(${ddd}) ${resto}`;
+  const corte = resto.length === 9 ? 5 : 4;
+  return `(${ddd}) ${resto.slice(0, corte)}-${resto.slice(corte)}`;
+}
+
+/** Valida o WhatsApp com DDD (celular com 9 dígitos ou fixo com 8). */
+export function normalizarWhatsApp(valor: unknown): WhatsApp | null {
+  if (typeof valor !== "string" || valor.length > 30) return null;
+  const digitos = soDigitosDoWhatsApp(valor);
+  if (digitos.length !== 10 && digitos.length !== 11) return null;
+  const ddd = digitos.slice(0, 2);
+  const numero = digitos.slice(2);
+  if (!/^[1-9]{2}$/.test(ddd)) return null;
+  if (numero.length === 9 ? numero[0] !== "9" : !/^[2-5]/.test(numero)) return null;
+  return { ddd, numero, formatado: mascararWhatsApp(digitos) };
+}
+
 export function formatarReais(valor: number) {
   return valor.toLocaleString("pt-BR", {
     style: "currency",

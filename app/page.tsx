@@ -9,6 +9,7 @@ import {
   COMBO_MAXIMO,
   COMBO_MINIMO,
   formatarReais,
+  mascararWhatsApp,
   PARCELAS_MAXIMAS,
   PARCELAS_SEM_JUROS,
   pacotesPagamento,
@@ -395,8 +396,10 @@ function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
   const [quantity, setQuantity] = useState(COMBO_MINIMO);
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
+  const [whatsapp, setWhatsapp] = useState("");
   const total = pacote.precoUnitario * (pacote.combo ? quantity : 1);
   const emailId = `email-pagamento-${packageId}`;
+  const whatsappId = `whatsapp-pagamento-${packageId}`;
 
   // Ao voltar do Mercado Pago pelo botão "voltar", reativa o botão.
   useEffect(() => {
@@ -411,7 +414,7 @@ function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
       method="post"
       action="/api/pagamento"
       onSubmit={(event) => {
-        // Primeiro clique: mostra o e-mail (e a quantidade, no combo).
+        // Primeiro clique: mostra WhatsApp e e-mail (e a quantidade, no combo).
         if (!open) {
           event.preventDefault();
           setOpen(true);
@@ -442,6 +445,24 @@ function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
               </select>
             </label>
           ) : null}
+          <label className="plan-field" htmlFor={whatsappId}>
+            <span>Seu WhatsApp com DDD (para a prévia e o contato)</span>
+            <input
+              id={whatsappId}
+              name="whatsapp"
+              type="tel"
+              autoComplete="tel-national"
+              inputMode="numeric"
+              maxLength={16}
+              placeholder="(83) 99999-9999"
+              pattern="\(\d{2}\) \d{4,5}-\d{4}"
+              title="Digite o WhatsApp com DDD, por exemplo: (83) 99999-9999"
+              value={whatsapp}
+              onChange={(event) => setWhatsapp(mascararWhatsApp(event.target.value))}
+              required
+              autoFocus
+            />
+          </label>
           <label className="plan-field" htmlFor={emailId}>
             <span>Seu e-mail (recebe o comprovante)</span>
             <input
@@ -453,7 +474,6 @@ function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
               maxLength={128}
               placeholder="voce@empresa.com.br"
               required
-              autoFocus
             />
           </label>
         </>
@@ -716,6 +736,9 @@ export default function Home() {
             </p>
 
             <div className="hero-actions">
+              <a className="button button-buy" href="#formatos">
+                Comprar meu vídeo pelo site <span aria-hidden="true">→</span>
+              </a>
               <a
                 className="button button-primary"
                 href={whatsappLink}
@@ -724,13 +747,20 @@ export default function Home() {
               >
                 Falar no WhatsApp <span aria-hidden="true">→</span>
               </a>
-              <a
-                className="button button-secondary"
-                href="#formatos"
-              >
-                Ver opções e valores <span aria-hidden="true">↓</span>
-              </a>
             </div>
+            <p className="hero-secure">
+              <span className="hero-secure-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" />
+                  <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+                </svg>
+              </span>
+              <span>
+                <strong>Compra segura direto pelo site</strong>, com pagamento pelo
+                Mercado Pago: Pix ou cartão em até {PARCELAS_MAXIMAS}x ({PARCELAS_SEM_JUROS}x sem juros).
+                Você acompanha cada etapa do seu vídeo pelo WhatsApp, do roteiro à entrega.
+              </span>
+            </p>
 
             <ul className="inclusion-list" aria-label="Itens inclusos">
               {inclusions.map((item) => (
@@ -1200,14 +1230,19 @@ export default function Home() {
           </div>
         </footer>
 
-        <a
-          className="mobile-sticky-cta"
-          href={whatsappLink}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Falar no WhatsApp <span>→</span>
-        </a>
+        <div className="mobile-sticky-cta">
+          <a className="mobile-sticky-buy" href="#formatos">
+            Comprar pelo site
+          </a>
+          <a
+            className="mobile-sticky-whats"
+            href={whatsappLink}
+            target="_blank"
+            rel="noreferrer"
+          >
+            WhatsApp <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </main>
 
       {selectedVideo && (
