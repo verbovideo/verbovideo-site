@@ -4,7 +4,16 @@
 // Documentação: https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-pro/create-order/post
 
 import { randomBytes } from "node:crypto";
-import { PARCELAS_MAXIMAS, PARCELAS_SEM_JUROS, type Pedido } from "./pagamento-catalogo";
+import {
+  PARCELAS_MAXIMAS,
+  PARCELAS_SEM_JUROS,
+  type Pedido,
+  type WhatsApp,
+} from "./pagamento-catalogo";
+
+export type ContatoDoCliente = { email: string; whatsapp: WhatsApp };
+
+const MARCA_DO_CONTATO = "Contato do cliente — WhatsApp: ";
 
 function apiBase() {
   // Só para testes locais: permite apontar para um simulador em localhost.
@@ -66,10 +75,14 @@ function reais(valor: number) {
 /** Cria o pedido (order) no Checkout Pro e devolve o link de pagamento. */
 export async function criarCheckout(
   pedido: Pedido,
-  email: string,
+  contato: ContatoDoCliente,
   origem: string,
   referencia: string,
 ) {
+  const { email, whatsapp } = contato;
+  // O site não guarda dados: o WhatsApp vai junto com o pedido e aparece no Mercado Pago.
+  const descricaoComContato =
+    `${pedido.descricao} · ${MARCA_DO_CONTATO}${whatsapp.formatado} · E-mail: ${email}`.slice(0, 256);
   const retorno = `${origem}/pagamento`;
   const formasDePagamento = {
     max_installments: PARCELAS_MAXIMAS,
@@ -82,12 +95,12 @@ export async function criarCheckout(
     external_reference: referencia,
     total_amount: reais(pedido.total),
     description: pedido.titulo,
-    payer: { email },
+    payer: { email, phone: { area_code: whatsapp.ddd, number: whatsapp.numero } },
     items: [
       {
         external_code: pedido.pacote,
         title: pedido.titulo,
-        description: pedido.descricao,
+        description: descricaoComContato,
         quantity: 1,
         unit_price: reais(pedido.total),
       },
@@ -171,6 +184,7 @@ export type PedidoConsultado = {
   forma: string;
   parcelas: number;
   descricao: string;
+  whatsapp: string | null;
   teste: boolean;
 };
 
@@ -193,7 +207,7 @@ export async function consultarPedido(id: string): Promise<PedidoConsultado | nu
     total_paid_amount?: string;
     currency?: string;
     external_reference?: string;
-    items?: { title?: string }[];
+    items?: { title?: string; description?: string }[];
     transactions?: {
       payments?: {
         status?: string;
@@ -232,6 +246,8 @@ export async function consultarPedido(id: string): Promise<PedidoConsultado | nu
     forma,
     parcelas: metodo?.installments ?? 1,
     descricao: dados.items?.[0]?.title ?? "Vídeo VerboVídeo",
+    whatsapp:
+      dados.items?.[0]?.description?.split(MARCA_DO_CONTATO)[1]?.match(/^\(\d{2}\) \d{4,5}-\d{4}/)?.[0] ?? null,
     teste: Boolean(dados.id?.startsWith("ORDTST")),
   };
 }

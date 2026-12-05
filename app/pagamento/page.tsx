@@ -50,7 +50,7 @@ const textos: Record<Situacao, { selo: string; titulo: string; texto: string }> 
     selo: "PEDIDO INVÁLIDO",
     titulo: "Faltou alguma informação do pedido.",
     texto:
-      "Volte para os formatos, escolha o pacote (no combo, de 4 a 20 vídeos), informe um e-mail válido e tente de novo. Nenhum valor foi cobrado.",
+      "Volte para os formatos, escolha o pacote (no combo, de 4 a 20 vídeos), informe seu WhatsApp com DDD e um e-mail válido e tente de novo. Nenhum valor foi cobrado.",
   },
   "sem-confirmacao": {
     selo: "PAGAMENTO",
@@ -121,6 +121,12 @@ export default async function PaginaPagamento({
               <dt>Forma</dt>
               <dd>{pagamento.forma}</dd>
             </div>
+            {pagamento.whatsapp ? (
+              <div>
+                <dt>Seu WhatsApp</dt>
+                <dd>{pagamento.whatsapp}</dd>
+              </div>
+            ) : null}
           </dl>
         ) : null}
 
