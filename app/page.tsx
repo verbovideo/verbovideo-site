@@ -10,6 +10,7 @@ import {
   COMBO_MINIMO,
   formatarReais,
   PARCELAS_MAXIMAS,
+  PARCELAS_SEM_JUROS,
   pacotesPagamento,
   type PacoteId,
 } from "../lib/pagamento-catalogo";
@@ -378,7 +379,7 @@ const faqs = [
   {
     question: "Como funciona o pagamento?",
     answer:
-      "Pelo site, você paga o valor total com segurança pelo Mercado Pago: no Pix ou no cartão em até 3 vezes sem juros. Depois do pagamento, é só enviar as informações do vídeo pelo WhatsApp.",
+      "Pelo site, você paga o valor total com segurança pelo Mercado Pago: no Pix ou no cartão em até 12 vezes, sendo até 3 vezes sem juros. Depois do pagamento, é só enviar as informações do vídeo pelo WhatsApp.",
   },
   {
     question: "Posso pedir alterações?",
@@ -465,7 +466,9 @@ function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
               ? `Ir para o pagamento — ${formatarReais(total)}`
               : `Pagar ${formatarReais(total)}`}
         </span>
-        <small>Pix ou cartão em até {PARCELAS_MAXIMAS}x sem juros · Mercado Pago</small>
+        <small>
+          Pix ou cartão em até {PARCELAS_MAXIMAS}x (até {PARCELAS_SEM_JUROS}x sem juros) · Mercado Pago
+        </small>
       </button>
     </form>
   );
@@ -548,7 +551,7 @@ function PricingSection({
         <i />
         <div>
           <strong>CARTÃO</strong>
-          <span>Valor total em até 3x sem juros pelo Mercado Pago</span>
+          <span>Até 12x pelo Mercado Pago, sendo até 3x sem juros</span>
         </div>
         <i />
         <div>

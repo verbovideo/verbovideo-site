@@ -4,7 +4,7 @@
 // Documentação: https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-pro/create-order/post
 
 import { randomBytes } from "node:crypto";
-import { PARCELAS_MAXIMAS, type Pedido } from "./pagamento-catalogo";
+import { PARCELAS_MAXIMAS, PARCELAS_SEM_JUROS, type Pedido } from "./pagamento-catalogo";
 
 function apiBase() {
   // Só para testes locais: permite apontar para um simulador em localhost.
@@ -71,7 +71,12 @@ export async function criarCheckout(
   referencia: string,
 ) {
   const retorno = `${origem}/pagamento`;
-  const corpo = {
+  const formasDePagamento = {
+    max_installments: PARCELAS_MAXIMAS,
+    // Mantém Pix e cartões; tira boleto, que demora dias para compensar.
+    not_allowed_types: ["ticket"],
+  };
+  const corpo = (comParcelasSemJuros: boolean) => ({
     type: "online",
     processing_mode: "manual",
     external_reference: referencia,
@@ -94,34 +99,52 @@ export async function criarCheckout(
         pending_url: retorno,
         auto_return: "approved",
       },
-      payment_method: {
-        max_installments: PARCELAS_MAXIMAS,
-        // Parcelas de 1 a 3 sem juros para o cliente (o custo fica com o vendedor).
-        installments: { interest_free: { type: "range", values: [1, PARCELAS_MAXIMAS] } },
-        // Mantém Pix e cartões; tira boleto, que demora dias para compensar.
-        not_allowed_types: ["ticket"],
-      },
+      payment_method: comParcelasSemJuros
+        ? {
+            ...formasDePagamento,
+            // 1x a 3x sem juros para o cliente (custo do vendedor); de 4x em diante, juros do cliente.
+            installments: { interest_free: { type: "range", values: [1, PARCELAS_SEM_JUROS] } },
+          }
+        : formasDePagamento,
       statement_descriptor: "VERBOVIDEO",
     },
-  };
-
-  const resposta = await fetch(`${apiBase()}/v1/orders`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken()}`,
-      "Content-Type": "application/json",
-      "X-Idempotency-Key": referencia,
-    },
-    body: JSON.stringify(corpo),
-    signal: AbortSignal.timeout(15000),
   });
+
+  const enviar = (comParcelasSemJuros: boolean, chave: string) =>
+    fetch(`${apiBase()}/v1/orders`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken()}`,
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": chave,
+      },
+      body: JSON.stringify(corpo(comParcelasSemJuros)),
+      signal: AbortSignal.timeout(15000),
+    });
+
+  let resposta = await enviar(true, referencia);
+  if (resposta.status === 400) {
+    const detalhe = await resposta.text();
+    if (!/installment/i.test(detalhe)) {
+      throw new Error(`Mercado Pago recusou o pedido (400): ${detalhe.slice(0, 500)}`);
+    }
+    // A conta não aceitou a regra de parcelas sem juros pela API: cria o pedido mesmo assim,
+    // e o parcelamento segue o que estiver configurado no painel do Mercado Pago.
+    console.warn(`[pagamento] parcelas sem juros recusadas pela API, usando o padrão da conta: ${detalhe.slice(0, 300)}`);
+    resposta = await enviar(false, `${referencia}-B`);
+  }
 
   if (!resposta.ok) {
     const detalhe = (await resposta.text()).slice(0, 500);
     throw new Error(`Mercado Pago recusou o pedido (${resposta.status}): ${detalhe}`);
   }
 
-  const dados = (await resposta.json()) as { id?: string; checkout_url?: string };
+  const dados = (await resposta.json()) as {
+    id?: string;
+    checkout_url?: string;
+    config?: { payment_method?: unknown };
+  };
+  console.info(`[pagamento] pedido ${dados.id} criado; parcelamento: ${JSON.stringify(dados.config?.payment_method ?? {})}`);
   const url = new URL(dados.checkout_url ?? "");
   const hostLocalDeTeste = apiBase() !== "https://api.mercadopago.com" && HOSTS_LOCAIS.has(url.hostname);
   if (
