@@ -1,27 +1,29 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   buildWhatsAppUrl,
   captureCampaignAttribution,
 } from "./campaign-attribution";
-import {
-  COMBO_MAXIMO,
-  COMBO_MINIMO,
-  formatarReais,
-  mascararWhatsApp,
-  PARCELAS_MAXIMAS,
-  PARCELAS_SEM_JUROS,
-  pacotesPagamento,
-  type PacoteId,
-} from "../lib/pagamento-catalogo";
+import { PARCELAS_MAXIMAS, PARCELAS_SEM_JUROS } from "../lib/pagamento-catalogo";
 import { trackGoogleAnalyticsFormLead } from "./google-analytics";
 import { PortfolioMarquee } from "./portfolio-marquee";
 import { trackMetaPixelLead } from "./meta-pixel";
 import { trackOpenAiAdsLead } from "./openai-ads";
+import {
+  filters,
+  instagramUrl,
+  packages,
+  portfolio,
+  PRAZO_DE_ENTREGA,
+  PricingSection,
+  faqs,
+  segmentosAtendidos,
+  VideoModal,
+  whatsappNumber,
+  type PortfolioItem,
+} from "./vitrine";
 
-const instagramUrl = "https://www.instagram.com/verbovideo/";
-const whatsappNumber = "5583993325369";
 const generalWhatsappMessage =
   "Olá, equipe da VerboVídeo! Vim pelo site e gostaria de conversar sobre um vídeo para minha empresa.";
 
@@ -65,292 +67,6 @@ const services = [
   },
 ];
 
-const portfolio = [
-  {
-    title: "Excursões que começam no vídeo",
-    category: "Turismo",
-    style: "Animação 3D cinematográfica",
-    duration: "30s",
-    video: "/assets/videos/turismo-excursoes-3d.mp4",
-    poster: "/assets/posters/turismo-excursoes-3d.jpg",
-  },
-  {
-    title: "Experiências que despertam desejo",
-    category: "Turismo",
-    style: "Campanha para agência de viagens",
-    duration: "55s",
-    video: "/assets/videos/turismo-agencia.mp4",
-    poster: "/assets/posters/turismo-agencia.jpg",
-  },
-  {
-    title: "Histórias que atravessam o tempo",
-    category: "Cinematográfico",
-    style: "Storytelling emocional",
-    duration: "40s",
-    video: "/assets/videos/narrativa-cinematografica.mp4",
-    poster: "/assets/posters/narrativa-cinematografica.jpg",
-  },
-  {
-    title: "Emoção em linguagem de cinema",
-    category: "Cinematográfico",
-    style: "Realismo cinematográfico",
-    duration: "15s",
-    video: "/assets/videos/video-emocional.mp4",
-    poster: "/assets/posters/video-emocional.jpg",
-  },
-  {
-    title: "Turismo com atmosfera de cinema",
-    category: "Turismo",
-    style: "Experiência em catamarã",
-    duration: "58s",
-    video: "/assets/videos/turismo-catamara.mp4",
-    poster: "/assets/posters/turismo-catamara.jpg",
-  },
-  {
-    title: "Destino internacional em movimento",
-    category: "Turismo",
-    style: "Campanha de viagem ao Chile",
-    duration: "57s",
-    video: "/assets/videos/turismo-chile.mp4",
-    poster: "/assets/posters/turismo-chile.jpg",
-  },
-  {
-    title: "Experiências inesquecíveis",
-    category: "Turismo",
-    style: "Parque temático em 3D",
-    duration: "35s",
-    video: "/assets/videos/turismo-parque-tematico.mp4",
-    poster: "/assets/posters/turismo-parque-tematico.jpg",
-  },
-  {
-    title: "Resorts que viram desejo",
-    category: "Turismo",
-    style: "Campanha de lazer e hospedagem",
-    duration: "73s",
-    video: "/assets/videos/turismo-resort.mp4",
-    poster: "/assets/posters/turismo-resort.jpg",
-  },
-  {
-    title: "Prevenção com impacto visual",
-    category: "Controle de pragas",
-    style: "Serviço residencial",
-    duration: "68s",
-    video: "/assets/videos/controle-pragas-residencial.mp4",
-    poster: "/assets/posters/controle-pragas-residencial.jpg",
-  },
-  {
-    title: "Mobilidade com personalidade",
-    category: "Outros segmentos",
-    style: "Mascote e transformação 3D",
-    duration: "47s",
-    video: "/assets/videos/mobilidade-aplicativo.mp4",
-    poster: "/assets/posters/mobilidade-aplicativo.jpg",
-  },
-  {
-    title: "Construção civil com autoridade",
-    category: "Construção civil",
-    style: "Mascote empresarial em 3D",
-    duration: "36s",
-    video: "/assets/videos/construcao-civil.mp4",
-    poster: "/assets/posters/construcao-civil.jpg",
-  },
-  {
-    title: "Controle de pragas profissional",
-    category: "Controle de pragas",
-    style: "Campanha de dedetização",
-    duration: "44s",
-    video: "/assets/videos/dedetizacao-profissional.mp4",
-    poster: "/assets/posters/dedetizacao-profissional.jpg",
-  },
-  {
-    title: "Higienização que gera confiança",
-    category: "Outros segmentos",
-    style: "Limpeza de reservatórios",
-    duration: "26s",
-    video: "/assets/videos/higienizacao-reservatorios.mp4",
-    poster: "/assets/posters/higienizacao-reservatorios.jpg",
-  },
-  {
-    title: "Cuidado animal que conquista",
-    category: "Outros segmentos",
-    style: "Pet shop e estética animal em 3D",
-    duration: "39s",
-    video: "/assets/videos/petshop-estetica-animal.mp4",
-    poster: "/assets/posters/petshop-estetica-animal.jpg",
-  },
-  {
-    title: "Momentos que ficam para sempre",
-    category: "Cinematográfico",
-    style: "Produção cinematográfica de casamento",
-    duration: "35s",
-    video: "/assets/videos/cinematografico-casamento.mp4",
-    poster: "/assets/posters/cinematografico-casamento.jpg",
-  },
-  {
-    title: "Uma viagem cheia de experiências",
-    category: "Turismo",
-    style: "Campanha para excursão nacional",
-    duration: "37s",
-    video: "/assets/videos/turismo-rainha-da-paz.mp4",
-    poster: "/assets/posters/turismo-rainha-da-paz.jpg",
-  },
-  {
-    title: "LP Turismo",
-    category: "Turismo",
-    style: "Campanha para agência de turismo",
-    duration: "40s",
-    video: "/assets/videos/turismo-lp.mp4",
-    poster: "/assets/posters/turismo-lp.jpg",
-  },
-  {
-    title: "JRV Turismo",
-    category: "Turismo",
-    style: "Vídeo institucional para transporte turístico",
-    duration: "40s",
-    video: "/assets/videos/turismo-jrv.mp4",
-    poster: "/assets/posters/turismo-jrv.jpg",
-  },
-  {
-    title: "Unlock Learning Center",
-    category: "Educação",
-    style: "Mascote educacional em 3D",
-    duration: "62s",
-    video: "/assets/videos/educacao-unlock.mp4",
-    poster: "/assets/posters/educacao-unlock.jpg",
-  },
-  {
-    title: "SNS Viagens e Turismo",
-    category: "Turismo",
-    style: "Campanha para agência de viagens",
-    duration: "50s",
-    video: "/assets/videos/turismo-sns.mp4",
-    poster: "/assets/posters/turismo-sns.jpg",
-  },
-  {
-    title: "ChrisTur Viagens e Turismo",
-    category: "Turismo",
-    style: "Campanha turística em 3D",
-    duration: "63s",
-    video: "/assets/videos/turismo-christur.mp4",
-    poster: "/assets/posters/turismo-christur.jpg",
-  },
-  {
-    title: "Walttravel",
-    category: "Turismo",
-    style: "Campanha para agência de viagens",
-    duration: "32s",
-    video: "/assets/videos/turismo-walttravel.mp4",
-    poster: "/assets/posters/turismo-walttravel.jpg",
-  },
-  {
-    title: "Control Dedetizadora",
-    category: "Controle de pragas",
-    style: "Mascote empresarial em 3D",
-    duration: "71s",
-    video: "/assets/videos/controle-pragas-control.mp4",
-    poster: "/assets/posters/controle-pragas-control.jpg",
-  },
-  {
-    title: "Força Máxima Dedetizadora",
-    category: "Controle de pragas",
-    style: "Campanha de controle de pragas",
-    duration: "45s",
-    video: "/assets/videos/controle-pragas-forca-maxima.mp4",
-    poster: "/assets/posters/controle-pragas-forca-maxima.jpg",
-  },
-  {
-    title: "Mandecas Tur Viagens",
-    category: "Turismo",
-    style: "Campanha para os Lençóis Maranhenses",
-    duration: "32s",
-    video: "/assets/videos/turismo-mandecas.mp4",
-    poster: "/assets/posters/turismo-mandecas.jpg",
-  },
-  {
-    title: "Léo Tour",
-    category: "Turismo",
-    style: "Viagens, transfer e turismo",
-    duration: "47s",
-    video: "/assets/videos/turismo-leo-tour.mp4",
-    poster: "/assets/posters/turismo-leo-tour.jpg",
-  },
-  {
-    title: "Léo Tour — Transfers",
-    category: "Turismo",
-    style: "Campanha para transfer turístico",
-    duration: "35s",
-    video: "/assets/videos/turismo-leo-tour-transfer.mp4",
-    poster: "/assets/posters/turismo-leo-tour-transfer.jpg",
-  },
-  {
-    title: "Boto da Amazônia",
-    category: "Turismo",
-    style: "Safari amazônico com mascote 3D",
-    duration: "118s",
-    video: "/assets/videos/turismo-boto-amazonia.mp4",
-    poster: "/assets/posters/turismo-boto-amazonia.jpg",
-  },
-  {
-    title: "Maria José Excursões",
-    category: "Turismo",
-    style: "Campanha para excursões",
-    duration: "36s",
-    video: "/assets/videos/turismo-maria-jose.mp4",
-    poster: "/assets/posters/turismo-maria-jose.jpg",
-  },
-] as const;
-
-type PortfolioItem = (typeof portfolio)[number];
-
-const filters = [
-  "Todos",
-  "Turismo",
-  "Controle de pragas",
-  "Construção civil",
-  "Cinematográfico",
-  "Educação",
-  "Outros segmentos",
-];
-
-const packages = [
-  {
-    id: "profissional-30",
-    name: "Vídeo Personalizado 30s",
-    duration: "30 segundos • 1 mascote",
-    price: "157",
-    oldPrice: "197",
-    badge: "MAIS ESCOLHIDO",
-    description: "Uma produção publicitária curta para destacar sua empresa, produto ou serviço.",
-    features: ["1 mascote personalizado", "Roteiro e locução profissional", "Edição, trilha e identidade visual", "Até 5 ajustes no vídeo"],
-    featured: true,
-    whatsappMessage: "Olá, equipe da VerboVídeo! Vim pelo site e quero contratar o vídeo de 30 segundos por R$ 157.",
-  },
-  {
-    id: "profissional-60",
-    name: "Vídeo Personalizado 60s",
-    duration: "60 segundos • 1 mascote",
-    price: "257",
-    oldPrice: "297",
-    badge: "APRESENTAÇÃO COMPLETA",
-    description: "Mais tempo para apresentar sua empresa, produto ou serviço com detalhes.",
-    features: ["1 mascote personalizado", "Roteiro e locução profissional", "Edição, trilha e identidade visual", "Até 5 ajustes no vídeo"],
-    featured: false,
-    whatsappMessage: "Olá, equipe da VerboVídeo! Vim pelo site e quero contratar o vídeo de 60 segundos por R$ 257.",
-  },
-  {
-    id: "combo-4",
-    name: "Combo de 4 ou mais vídeos",
-    duration: "Vídeos de 30 segundos",
-    price: "100",
-    oldPrice: null,
-    badge: "MELHOR VALOR POR VÍDEO",
-    description: "A partir de 4 vídeos, cada um sai por R$ 100. Pedido mínimo: R$ 400.",
-    features: ["1 mascote incluso por vídeo", "Roteiro, locução e edição", "Até 5 ajustes por vídeo"],
-    featured: false,
-    whatsappMessage: "Olá, equipe da VerboVídeo! Vim pelo site e tenho interesse no combo de 4 ou mais vídeos de 30 segundos por R$ 100 cada.",
-  },
-];
-
 type Testimonial = {
   quote: string;
   name: string;
@@ -361,228 +77,6 @@ type Testimonial = {
 // Depoimentos reais, publicados com autorização do cliente.
 // Enquanto a lista estiver vazia, o bloco de depoimentos não aparece no site.
 const testimonials: Testimonial[] = [];
-
-const faqs = [
-  {
-    question: "O que preciso enviar para começar?",
-    answer:
-      "Logomarca, WhatsApp, Instagram, principais serviços, objetivo do vídeo e os materiais que deseja utilizar, como fotos e vídeos.",
-  },
-  {
-    question: "O mascote está incluso?",
-    answer:
-      "Sim. Cada vídeo inclui um mascote personalizado, inclusive no combo. Consulte nossa equipe para incluir personagens adicionais.",
-  },
-  {
-    question: "Qual é o prazo de produção?",
-    answer:
-      "A entrega acontece em até 3 dias úteis após a confirmação do pagamento, o recebimento das informações e a aprovação do roteiro.",
-  },
-  {
-    question: "Como funciona o pagamento?",
-    answer:
-      "Pelo site, você paga o valor total com segurança pelo Mercado Pago: no Pix ou no cartão em até 12 vezes, sendo até 3 vezes sem juros. Depois do pagamento, é só enviar as informações do vídeo pelo WhatsApp.",
-  },
-  {
-    question: "Posso pedir alterações?",
-    answer:
-      "Sim. São até 5 ajustes por vídeo, mantendo o roteiro e os personagens já aprovados.",
-  },
-];
-
-// Botão de pagamento do pacote: envia para /api/pagamento, que abre o
-// Checkout Pro do Mercado Pago (Pix ou cartão, valor total).
-function PlanPaymentForm({ packageId }: { packageId: PacoteId }) {
-  const pacote = pacotesPagamento[packageId];
-  const [quantity, setQuantity] = useState(COMBO_MINIMO);
-  const [open, setOpen] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [whatsapp, setWhatsapp] = useState("");
-  const total = pacote.precoUnitario * (pacote.combo ? quantity : 1);
-  const emailId = `email-pagamento-${packageId}`;
-  const whatsappId = `whatsapp-pagamento-${packageId}`;
-
-  // Ao voltar do Mercado Pago pelo botão "voltar", reativa o botão.
-  useEffect(() => {
-    const reset = () => setSending(false);
-    window.addEventListener("pageshow", reset);
-    return () => window.removeEventListener("pageshow", reset);
-  }, []);
-
-  return (
-    <form
-      className={"plan-pay-form" + (open ? " is-open" : "")}
-      method="post"
-      action="/api/pagamento"
-      onSubmit={(event) => {
-        // Primeiro clique: mostra WhatsApp e e-mail (e a quantidade, no combo).
-        if (!open) {
-          event.preventDefault();
-          setOpen(true);
-          return;
-        }
-        setSending(true);
-      }}
-    >
-      <input type="hidden" name="pacote" value={packageId} />
-      {open ? (
-        <>
-          {pacote.combo ? (
-            <label className="plan-field">
-              <span>Quantidade de vídeos</span>
-              <select
-                name="quantidade"
-                value={quantity}
-                onChange={(event) => setQuantity(Number(event.target.value))}
-              >
-                {Array.from(
-                  { length: COMBO_MAXIMO - COMBO_MINIMO + 1 },
-                  (_, index) => COMBO_MINIMO + index,
-                ).map((value) => (
-                  <option key={value} value={value}>
-                    {value} vídeos — {formatarReais(value * pacote.precoUnitario)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-          <label className="plan-field" htmlFor={whatsappId}>
-            <span>Seu WhatsApp com DDD (para a prévia e o contato)</span>
-            <input
-              id={whatsappId}
-              name="whatsapp"
-              type="tel"
-              autoComplete="tel-national"
-              inputMode="numeric"
-              maxLength={16}
-              placeholder="(83) 99999-9999"
-              pattern="\(\d{2}\) \d{4,5}-\d{4}"
-              title="Digite o WhatsApp com DDD, por exemplo: (83) 99999-9999"
-              value={whatsapp}
-              onChange={(event) => setWhatsapp(mascararWhatsApp(event.target.value))}
-              required
-              autoFocus
-            />
-          </label>
-          <label className="plan-field" htmlFor={emailId}>
-            <span>Seu e-mail (recebe o comprovante)</span>
-            <input
-              id={emailId}
-              name="email"
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              maxLength={128}
-              placeholder="voce@empresa.com.br"
-              required
-            />
-          </label>
-        </>
-      ) : null}
-      <button className="plan-pay-cta" type="submit" disabled={sending}>
-        <span>
-          {sending
-            ? "Abrindo o pagamento…"
-            : open
-              ? `Ir para o pagamento — ${formatarReais(total)}`
-              : `Pagar ${formatarReais(total)}`}
-        </span>
-        <small>
-          Pix ou cartão em até {PARCELAS_MAXIMAS}x (até {PARCELAS_SEM_JUROS}x sem juros) · Mercado Pago
-        </small>
-      </button>
-    </form>
-  );
-}
-
-function PricingSection({
-  packageWhatsappLinks,
-  quoteWhatsappLink,
-}: {
-  packageWhatsappLinks: Record<string, string>;
-  quoteWhatsappLink: string;
-}) {
-  return (
-    <section className="pricing-section" id="formatos">
-      <div className="pricing-heading">
-        <p className="section-kicker">ESCOLHA O FORMATO IDEAL</p>
-        <h2>Qualidade profissional em três opções bem definidas.</h2>
-        <p>
-          Todos os formatos incluem um mascote personalizado por vídeo. Para vídeos com mais de 60 segundos, consulte nosso atendimento pelo WhatsApp.
-        </p>
-      </div>
-      <div className="pricing-grid three-columns">
-        {packages.map((item) => (
-          <article
-            className={"price-card " + (item.featured ? "featured-light" : "")}
-            key={item.id}
-          >
-            <span className="popular-badge">{item.badge}</span>
-            <p className="price-name">{item.name}</p>
-            <h3>{item.duration}</h3>
-            <p className="price-description">{item.description}</p>
-            <div
-              className="price-value"
-              aria-label={
-                item.oldPrice
-                  ? `De R$ ${item.oldPrice} por R$ ${item.price}`
-                  : `R$ ${item.price}`
-              }
-            >
-              <span className="price-label">INVESTIMENTO</span>
-              {item.oldPrice ? (
-                <del className="price-old" aria-hidden="true">
-                  R$ {item.oldPrice}
-                </del>
-              ) : null}
-              <div className="price-current" aria-hidden="true">
-                <strong>
-                  <small>R$</small>
-                  {item.price}
-                </strong>
-              </div>
-              <small className="price-caption">por vídeo</small>
-            </div>
-            <ul>
-              {item.features.map((feature) => (
-                <li key={feature}>
-                  <span>✓</span>
-                  {feature}
-                </li>
-              ))}
-            </ul>
-            <PlanPaymentForm packageId={item.id as PacoteId} />
-            <a
-              className="plan-whatsapp-cta"
-              href={packageWhatsappLinks[item.id]}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Falar no WhatsApp sobre ${item.name} por R$ ${item.price}`}
-            >
-              {item.id === "combo-4" ? "Quero o combo no WhatsApp" : "Quero este vídeo no WhatsApp"} <span aria-hidden="true">→</span>
-            </a>
-          </article>
-        ))}
-      </div>
-      <div className="payment-strip">
-        <div>
-          <strong>PIX</strong>
-          <span>Valor total, com aprovação na hora pelo Mercado Pago</span>
-        </div>
-        <i />
-        <div>
-          <strong>CARTÃO</strong>
-          <span>Até 12x pelo Mercado Pago, sendo até 3x sem juros</span>
-        </div>
-        <i />
-        <div>
-          <strong>PROJETO MAIOR?</strong>
-          <span><a href={quoteWhatsappLink} target="_blank" rel="noreferrer">Consulte valores para vídeos acima de 60 segundos pelo WhatsApp.</a></span>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export default function Home() {
   const [selectedPackage, setSelectedPackage] = useState(
@@ -628,21 +122,7 @@ export default function Home() {
     );
   }, [activeFilter]);
 
-  useEffect(() => {
-    if (!selectedVideo) return;
-
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setSelectedVideo(null);
-    }
-
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", closeOnEscape);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [selectedVideo]);
+  const closeVideo = useCallback(() => setSelectedVideo(null), []);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -805,9 +285,7 @@ export default function Home() {
                   <strong>3D + CINEMA</strong>
                   <span>Produção personalizada</span>
                 </div>
-                <span className="reel-number">
-                  01 / {String(portfolio.length).padStart(2, "0")}
-                </span>
+                <span className="reel-number">CENTENAS DE PROJETOS</span>
               </div>
             </div>
           </div>
@@ -830,8 +308,8 @@ export default function Home() {
           </div>
           <i />
           <div>
-            <strong>ATÉ 3 DIAS ÚTEIS</strong>
-            <span>prazo de entrega</span>
+            <strong>ENTREGA EM ATÉ {PRAZO_DE_ENTREGA.toUpperCase()}</strong>
+            <span>após a aprovação do roteiro</span>
           </div>
         </section>
 
@@ -842,8 +320,9 @@ export default function Home() {
               <h2>Trabalhos reais. Resultados que começam pela imagem.</h2>
             </div>
             <p>
-              Os projetos passam sozinhos. Passe o mouse para pausar e clique em
-              qualquer um para assistir ao vídeo completo, com som.
+              Uma pequena amostra das centenas de projetos que já entregamos, para
+              empresas de todos os segmentos. Passe o mouse para pausar e clique em
+              qualquer vídeo para assistir com som.
             </p>
           </div>
 
@@ -865,6 +344,16 @@ export default function Home() {
             paused={selectedVideo !== null}
             onSelect={setSelectedVideo}
           />
+
+          <div className="segment-strip">
+            <strong>Centenas de projetos entregues, para todos os segmentos:</strong>
+            <ul aria-label="Alguns segmentos atendidos">
+              {segmentosAtendidos.map((segmento) => (
+                <li key={segmento}>{segmento}</li>
+              ))}
+              <li>e muito mais</li>
+            </ul>
+          </div>
 
           <div className="portfolio-note">
             <span>Quer acompanhar nossos trabalhos mais recentes?</span>
@@ -906,25 +395,25 @@ export default function Home() {
         <section className="results-section" id="resultados">
           <div className="results-heading">
             <p className="section-kicker">RESULTADOS</p>
-            <h2>Marcas de vários segmentos já confiam na VerboVídeo.</h2>
+            <h2>Marcas de todos os segmentos já confiam na VerboVídeo.</h2>
             <p>
-              Cada projeto do portfólio é um trabalho real, feito para uma
-              empresa real, com roteiro, locução e acabamento pensados para
-              gerar resultado.
+              Os vídeos do site são só uma amostra. São centenas de projetos
+              reais, feitos para empresas reais, com roteiro, locução e
+              acabamento pensados para gerar resultado.
             </p>
           </div>
           <div className="results-stats">
             <div>
-              <strong>{portfolio.length}</strong>
-              <span>projetos no portfólio</span>
+              <strong>Centenas</strong>
+              <span>de projetos entregues</span>
             </div>
             <div>
-              <strong>{filters.length - 1}</strong>
-              <span>segmentos atendidos</span>
+              <strong>Todos</strong>
+              <span>os segmentos: educação, gastronomia, construção civil e muito mais</span>
             </div>
             <div>
-              <strong>3 dias</strong>
-              <span>úteis para a entrega</span>
+              <strong>{PRAZO_DE_ENTREGA}</strong>
+              <span>para a entrega, após a aprovação do roteiro</span>
             </div>
             <div>
               <strong>100% online</strong>
@@ -1090,8 +579,8 @@ export default function Home() {
               <div>
                 <span>✓</span>
                 <p>
-                  <strong>Atendimento nacional</strong>
-                  Produção online de João Pessoa para todo o Brasil.
+                  <strong>Atendimento nacional e internacional</strong>
+                  Produção online de João Pessoa para clientes no Brasil e no exterior.
                 </p>
               </div>
               <div>
@@ -1189,7 +678,8 @@ export default function Home() {
               </p>
             )}
             <p className="form-privacy">
-              Seus dados serão usados somente para atender à sua solicitação.
+              Seus dados serão usados somente para atender à sua solicitação.{" "}
+              <a href="/privacidade">Política de privacidade</a>.
             </p>
           </form>
         </section>
@@ -1214,7 +704,7 @@ export default function Home() {
           </div>
           <div className="footer-bottom">
             <span>© 2026 VerboVídeo. Todos os direitos reservados.</span>
-            <span>João Pessoa — Paraíba • Atendimento em todo o Brasil</span>
+            <span>João Pessoa — Paraíba • Atendimento no Brasil e no exterior</span>
           </div>
         </footer>
 
@@ -1233,42 +723,7 @@ export default function Home() {
         </div>
       </main>
 
-      {selectedVideo && (
-        <div
-          className="video-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label={"Vídeo: " + selectedVideo.title}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setSelectedVideo(null);
-          }}
-        >
-          <div className="video-modal-panel">
-            <button
-              className="video-modal-close"
-              type="button"
-              onClick={() => setSelectedVideo(null)}
-              aria-label="Fechar vídeo"
-            >
-              ×
-            </button>
-            <div className="video-modal-player">
-              <video
-                src={selectedVideo.video}
-                poster={selectedVideo.poster}
-                controls
-                autoPlay
-                playsInline
-              />
-            </div>
-            <div className="video-modal-copy">
-              <span>{selectedVideo.category}</span>
-              <h2>{selectedVideo.title}</h2>
-              <p>{selectedVideo.style}</p>
-            </div>
-          </div>
-        </div>
-      )}
+      <VideoModal item={selectedVideo} onClose={closeVideo} />
     </>
   );
 }

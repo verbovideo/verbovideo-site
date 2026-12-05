@@ -27,7 +27,7 @@ export function PortfolioMarquee<T extends MarqueeItem>({
   paused,
   onSelect,
 }: {
-  items: T[];
+  items: readonly T[];
   paused: boolean;
   onSelect: (item: T) => void;
 }) {

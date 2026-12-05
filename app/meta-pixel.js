@@ -10,6 +10,39 @@ export function trackMetaPixelLead(
   return true;
 }
 
+// Cliente informou WhatsApp e e-mail e seguiu para o pagamento no Mercado Pago.
+export function trackMetaPixelInitiateCheckout(
+  { value, contentName, quantity = 1 },
+  targetWindow = typeof window === "undefined" ? undefined : window,
+) {
+  if (typeof targetWindow?.fbq !== "function") return false;
+
+  targetWindow.fbq("track", "InitiateCheckout", {
+    value,
+    currency: "BRL",
+    content_name: contentName,
+    num_items: quantity,
+  });
+  return true;
+}
+
+// Pagamento aprovado (confirmado direto no Mercado Pago). O eventID evita contar
+// a mesma compra duas vezes se o cliente recarregar a página.
+export function trackMetaPixelPurchase(
+  { value, contentName, orderId },
+  targetWindow = typeof window === "undefined" ? undefined : window,
+) {
+  if (typeof targetWindow?.fbq !== "function") return false;
+
+  targetWindow.fbq(
+    "track",
+    "Purchase",
+    { value, currency: "BRL", content_name: contentName },
+    { eventID: orderId },
+  );
+  return true;
+}
+
 export function createMetaPixelNoscriptUrl() {
   return `https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`;
 }

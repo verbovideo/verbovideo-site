@@ -72,6 +72,41 @@ function reais(valor: number) {
   return valor.toFixed(2);
 }
 
+let contaRegistrada = false;
+
+/**
+ * Registra no log do Render, uma vez por servidor, de quem é a conta do Mercado Pago
+ * ligada ao token (nome, apelido, id e se é usuário de teste). Serve para conferir
+ * que o dinheiro cai na conta certa sem ninguém precisar ver o token.
+ */
+function registrarContaUmaVez() {
+  if (contaRegistrada) return;
+  contaRegistrada = true;
+  fetch(`${apiBase()}/users/me`, {
+    headers: { Authorization: `Bearer ${accessToken()}` },
+    signal: AbortSignal.timeout(8000),
+  })
+    .then(async (resposta) => {
+      if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+      const conta = (await resposta.json()) as {
+        id?: number;
+        nickname?: string;
+        first_name?: string;
+        last_name?: string;
+        site_id?: string;
+        tags?: string[];
+      };
+      const teste = conta.tags?.includes("test_user") ? "SIM (usuário de teste)" : "não";
+      console.info(
+        `[pagamento] conta Mercado Pago: ${conta.first_name ?? ""} ${conta.last_name ?? ""} · apelido ${conta.nickname ?? "?"} · id ${conta.id ?? "?"} · ${conta.site_id ?? "?"} · teste: ${teste}`,
+      );
+    })
+    .catch((falha) => {
+      contaRegistrada = false;
+      console.warn(`[pagamento] não consegui conferir a conta do Mercado Pago: ${falha instanceof Error ? falha.message : falha}`);
+    });
+}
+
 /** Cria o pedido (order) no Checkout Pro e devolve o link de pagamento. */
 export async function criarCheckout(
   pedido: Pedido,
@@ -79,6 +114,7 @@ export async function criarCheckout(
   origem: string,
   referencia: string,
 ) {
+  registrarContaUmaVez();
   const { email, whatsapp } = contato;
   // O site não guarda dados: o WhatsApp vai junto com o pedido e aparece no Mercado Pago.
   const descricaoComContato =

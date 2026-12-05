@@ -2198,6 +2198,50 @@ a {
   color: var(--cyan-400);
 }
 
+.form-privacy a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Segmentos atendidos: o portfólio do site é só uma amostra */
+.segment-strip {
+  margin-top: 34px;
+  display: flex;
+  align-items: center;
+  gap: 14px 18px;
+  flex-wrap: wrap;
+}
+
+.segment-strip strong {
+  color: #dbeafd;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.segment-strip ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.segment-strip li {
+  padding: 6px 12px;
+  border: 1px solid rgba(148, 191, 236, .2);
+  border-radius: 999px;
+  background: rgba(32, 216, 242, .06);
+  color: #b9cce2;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.segment-strip li:last-child {
+  border-style: dashed;
+  color: var(--cyan-400);
+}
+
 .pricing-section {
   padding: 118px max(28px, calc((100vw - 1180px) / 2)) 105px;
   position: relative;
@@ -2264,6 +2308,17 @@ a {
   font-size: 8px;
   font-weight: 900;
   letter-spacing: .13em;
+}
+
+/* Em telas estreitas o selo fica acima do nome do pacote, sem sobrepor o texto. */
+@media (max-width: 520px) {
+  .popular-badge {
+    position: static;
+    display: inline-block;
+    align-self: flex-start;
+    width: max-content;
+    margin-bottom: 14px;
+  }
 }
 
 .price-name {

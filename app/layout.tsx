@@ -32,7 +32,7 @@ const metaPixelNoscriptUrl = createMetaPixelNoscriptUrl();
 export const metadata: Metadata = {
   title: "VerboVídeo | Vídeos 3D e realistas cinematográficos",
   description:
-    "Produtora de vídeos publicitários em João Pessoa–PB. Vídeos 3D, realistas cinematográficos, mascotes, avatares e criativos para empresas de todo o Brasil.",
+    "Produtora de vídeos publicitários em João Pessoa–PB. Vídeos 3D, realistas cinematográficos, mascotes, avatares e criativos para empresas do Brasil e do exterior.",
   other: {
     "codex-preview": "development",
   },
