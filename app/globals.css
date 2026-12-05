@@ -852,6 +852,13 @@ a {
   color: #d4e2f3;
 }
 
+.buy-link {
+  border: 1px solid rgba(66, 228, 154, .4);
+  background: linear-gradient(135deg, #0fbf72, #078a4f);
+  color: white;
+  box-shadow: 0 12px 28px rgba(10, 168, 98, .22);
+}
+
 .whatsapp-link {
   border: 1px solid rgba(255, 122, 45, .38);
   background: var(--orange-500);
@@ -996,6 +1003,7 @@ a {
 }
 
 .work-section {
+  overflow-x: clip;
   padding: 118px max(28px, calc((100vw - 1180px) / 2)) 105px;
   background:
     radial-gradient(circle at 86% 10%, rgba(0, 104, 255, .2), transparent 29%),
@@ -1059,11 +1067,112 @@ a {
   color: white;
 }
 
-.work-grid {
+/* Portfólio em carrossel infinito (da direita para a esquerda) */
+.work-marquee {
   margin-top: 29px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
+}
+
+.work-marquee-viewport {
+  /* Ocupa a largura toda da tela, com as bordas esmaecidas. */
+  margin: 0 calc(-1 * max(28px, (100vw - 1180px) / 2));
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+.work-marquee-track {
+  width: max-content;
+  display: flex;
+  padding: 10px 0 16px;
+  animation: work-marquee var(--marquee-duration, 150s) linear infinite;
+  will-change: transform;
+}
+
+.work-marquee.is-paused .work-marquee-track,
+.work-marquee-track:has(:focus-visible) {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .work-marquee-track:hover {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes work-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* O site reduz animações para quem pede "menos movimento" no sistema; o carrossel
+   continua passando, só que mais devagar (velocidade ajustada no componente),
+   e tem o botão de pausar. */
+@media (prefers-reduced-motion: reduce) {
+  .work-marquee-track {
+    animation-duration: var(--marquee-duration, 150s) !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* Margem (e não gap) para a metade do trilho ser exatamente uma volta. */
+.work-marquee .work-card {
+  width: auto;
+  height: clamp(300px, 33vw, 430px);
+  aspect-ratio: 9 / 16;
+  flex: none;
+  margin-right: 15px;
+}
+
+.work-marquee .work-card > img,
+.work-marquee .work-card > video {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.work-marquee .work-card > video {
+  background: transparent;
+  pointer-events: none;
+}
+
+.work-marquee .work-card .work-play {
+  opacity: 0;
+  transition: opacity 180ms ease, transform 180ms ease, background 180ms ease;
+}
+
+.work-marquee .work-card:hover .work-play,
+.work-marquee .work-card:focus-visible .work-play {
+  opacity: 1;
+}
+
+.work-marquee-toggle {
+  min-height: 40px;
+  margin: 6px 0 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(151, 196, 242, .28);
+  border-radius: 11px;
+  background: rgba(5, 20, 40, .72);
+  color: #dbeafd;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.work-marquee-toggle:hover,
+.work-marquee-toggle:focus-visible {
+  border-color: rgba(255, 122, 45, .7);
+}
+
+.work-marquee-toggle span {
+  color: var(--orange-500);
+  font-size: 11px;
 }
 
 .work-card {
@@ -1567,10 +1676,6 @@ a {
   .social-link {
     padding: 0 11px;
   }
-
-  .work-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 980px) {
@@ -1697,9 +1802,16 @@ a {
     flex: 0 0 auto;
   }
 
-  .work-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+  .work-marquee-viewport {
+    margin: 0 -20px;
+  }
+
+  .work-marquee .work-card {
+    margin-right: 10px;
+  }
+
+  .work-marquee-toggle {
+    margin-right: auto;
   }
 
   .work-card {
