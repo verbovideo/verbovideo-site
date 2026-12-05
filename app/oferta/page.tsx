@@ -29,7 +29,13 @@ const mensagemExterior =
   "Hello, VerboVídeo team! / Olá, equipe da VerboVídeo! Estou fora do Brasil e quero um vídeo para minha empresa.";
 
 const perguntas = faqs.filter((faq) =>
-  ["Qual é o prazo de produção?", "Vocês atendem o meu segmento?", "Como funciona o pagamento?", "O mascote está incluso?"].includes(
+  [
+    "Qual é o prazo de produção?",
+    "Posso escolher vídeo vertical ou horizontal?",
+    "Vocês atendem o meu segmento?",
+    "Como funciona o pagamento?",
+    "O mascote está incluso?",
+  ].includes(
     faq.question,
   ),
 );
@@ -37,7 +43,7 @@ const perguntas = faqs.filter((faq) =>
 const etapas = [
   {
     titulo: "Escolha e pague pelo site",
-    texto: `Pix ou cartão em até ${PARCELAS_MAXIMAS}x, com até ${PARCELAS_SEM_JUROS}x sem juros, pelo Mercado Pago.`,
+    texto: `Pacote e formato (vertical, horizontal ou quadrado). Pix ou cartão em até ${PARCELAS_MAXIMAS}x, com até ${PARCELAS_SEM_JUROS}x sem juros.`,
   },
   {
     titulo: "Envie as informações",

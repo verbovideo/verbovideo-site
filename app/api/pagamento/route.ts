@@ -24,7 +24,11 @@ export async function POST(request: Request) {
     return voltarPara(origem, "/pagamento?erro=pedido");
   }
 
-  const pedido = montarPedido(formulario.get("pacote"), formulario.get("quantidade"));
+  const pedido = montarPedido(
+    formulario.get("pacote"),
+    formulario.get("quantidade"),
+    formulario.get("formato"),
+  );
   const email = String(formulario.get("email") ?? "").trim().toLowerCase();
   // WhatsApp e e-mail são obrigatórios: é por eles que a equipe envia a prévia e fala com o cliente.
   const whatsapp = normalizarWhatsApp(formulario.get("whatsapp"));
