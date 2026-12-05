@@ -2,7 +2,9 @@
 // O servidor calcula o total somente a partir daqui e nunca confia em valores
 // enviados pelo navegador. Ao mudar um preço na vitrine (app/page.tsx), mude aqui também.
 
-export const PARCELAS_MAXIMAS = 3;
+// Cartão: até 12x. De 1x a 3x sem juros (custo do vendedor); de 4x a 12x os juros ficam com o cliente.
+export const PARCELAS_MAXIMAS = 12;
+export const PARCELAS_SEM_JUROS = 3;
 export const COMBO_MINIMO = 4;
 export const COMBO_MAXIMO = 20;
 
