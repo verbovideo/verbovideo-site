@@ -16,6 +16,7 @@ import {
   type PacoteId,
 } from "../lib/pagamento-catalogo";
 import { trackGoogleAnalyticsFormLead } from "./google-analytics";
+import { PortfolioMarquee } from "./portfolio-marquee";
 import { trackMetaPixelLead } from "./meta-pixel";
 import { trackOpenAiAdsLead } from "./openai-ads";
 
@@ -688,13 +689,16 @@ export default function Home() {
 
           <nav className="desktop-nav" aria-label="Navegação principal">
             <a href="#portfolio">Portfólio</a>
-            <a href="#servicos">Serviços</a>
             <a href="#formatos">Investimento</a>
+            <a href="#servicos">Serviços</a>
             <a href="#resultados">Resultados</a>
             <a href="#sobre">Nossa história</a>
           </nav>
 
           <div className="header-socials">
+            <a className="social-link buy-link" href="#formatos">
+              Comprar <span aria-hidden="true">→</span>
+            </a>
             <a
               className="social-link instagram-link"
               href={instagramUrl}
@@ -838,8 +842,8 @@ export default function Home() {
               <h2>Trabalhos reais. Resultados que começam pela imagem.</h2>
             </div>
             <p>
-              Selecione uma categoria e clique em qualquer projeto para assistir
-              ao vídeo completo.
+              Os projetos passam sozinhos. Passe o mouse para pausar e clique em
+              qualquer um para assistir ao vídeo completo, com som.
             </p>
           </div>
 
@@ -856,27 +860,11 @@ export default function Home() {
             ))}
           </div>
 
-          <div className="work-grid">
-            {visiblePortfolio.map((item) => (
-              <button
-                className="work-card"
-                type="button"
-                key={item.video}
-                onClick={() => setSelectedVideo(item)}
-                aria-label={"Assistir ao vídeo " + item.title}
-              >
-                <img src={item.poster} alt="" loading="lazy" />
-                <span className="work-duration">{item.duration}</span>
-                <span className="work-play" aria-hidden="true">▶</span>
-                <span className="work-gradient" />
-                <span className="work-copy">
-                  <small>{item.category}</small>
-                  <strong>{item.title}</strong>
-                  <em>{item.style}</em>
-                </span>
-              </button>
-            ))}
-          </div>
+          <PortfolioMarquee
+            items={visiblePortfolio}
+            paused={selectedVideo !== null}
+            onSelect={setSelectedVideo}
+          />
 
           <div className="portfolio-note">
             <span>Quer acompanhar nossos trabalhos mais recentes?</span>
@@ -885,6 +873,8 @@ export default function Home() {
             </a>
           </div>
         </section>
+
+        <PricingSection packageWhatsappLinks={packageWhatsappLinks} quoteWhatsappLink={whatsappLink} />
 
         <section className="services-intro" id="servicos">
           <div className="section-heading-row">
@@ -912,8 +902,6 @@ export default function Home() {
             ))}
           </div>
         </section>
-
-        <PricingSection packageWhatsappLinks={packageWhatsappLinks} quoteWhatsappLink={whatsappLink} />
 
         <section className="results-section" id="resultados">
           <div className="results-heading">
