@@ -15,6 +15,7 @@ import { trackMetaPixelLead } from "./meta-pixel";
 import { trackOpenAiAdsLead } from "./openai-ads";
 import {
   filters,
+  facebookUrl,
   instagramUrl,
   packages,
   portfolio,
@@ -716,6 +717,9 @@ export default function Home() {
             <div className="footer-socials">
               <a href={instagramUrl} target="_blank" rel="noreferrer">
                 Instagram ↗
+              </a>
+              <a href={facebookUrl} target="_blank" rel="noreferrer">
+                Facebook ↗
               </a>
               <a href={whatsappLink} target="_blank" rel="noreferrer">
                 WhatsApp ↗

@@ -50,6 +50,15 @@ test("a página inicial tem title com palavra-chave, prévia de compartilhamento
   assert.equal(metaContent(html, "name", "twitter:card"), "summary_large_image");
 });
 
+test("o rodapé e os dados estruturados apontam para o Instagram e o Facebook da VerboVídeo", async () => {
+  const html = await (await renderPage("/")).text();
+  const facebook = "https://www.facebook.com/profile.php?id=61579936280863";
+  assert.ok(html.includes(`href="${facebook.replace("&", "&amp;")}"`), "link do Facebook no rodapé");
+  const blocoJson = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
+  const empresa = JSON.parse(blocoJson)["@graph"].find((item) => item["@type"] === "ProfessionalService");
+  assert.deepEqual(empresa.sameAs, ["https://www.instagram.com/verbovideo/", facebook]);
+});
+
 test("a página inicial tem a verificação do Google Search Console", async () => {
   const html = await (await renderPage("/")).text();
   assert.equal(
