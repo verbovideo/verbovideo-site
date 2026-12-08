@@ -6,7 +6,8 @@ services:
     region: virginia
     branch: main
     buildCommand: npm ci --include=dev && npx vinext build
-    startCommand: npx vinext start --port $PORT --hostname 0.0.0.0
+    # scripts/start-server.mjs = vinext start + entrega correta dos vídeos (iPhone).
+    startCommand: node scripts/start-server.mjs --port $PORT --hostname 0.0.0.0
     autoDeployTrigger: commit
     envVars:
       - key: NODE_VERSION

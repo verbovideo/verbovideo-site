@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   description:
     "Vídeo publicitário personalizado para sua empresa, com roteiro, locução, mascote e edição. Compre pelo site com Pix ou cartão em até 12x. Atendemos o Brasil e o exterior.",
   robots: { index: false, follow: true },
+  alternates: { canonical: "/oferta" },
   openGraph: {
     title: "Vídeo publicitário com mascote, pronto em até 48 horas | VerboVídeo",
     description:

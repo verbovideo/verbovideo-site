@@ -6,6 +6,7 @@ import {
   captureCampaignAttribution,
 } from "./campaign-attribution";
 import { PARCELAS_MAXIMAS, PARCELAS_SEM_JUROS } from "../lib/pagamento-catalogo";
+import { dadosEstruturadosJson } from "./dados-estruturados";
 import { trackGoogleAnalyticsFormLead } from "./google-analytics";
 import { PortfolioMarquee } from "./portfolio-marquee";
 import { trackMetaPixelLead } from "./meta-pixel";
@@ -158,6 +159,10 @@ export default function Home() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: dadosEstruturadosJson() }}
+      />
       <main>
         <header className="site-header">
           <a className="official-brand" href="#inicio" aria-label="VerboVídeo, início">
@@ -522,10 +527,10 @@ export default function Home() {
         <section className="vox-section" aria-labelledby="vox-title">
           <div className="vox-visual">
             <img
-              src="/assets/vox.png"
+              src="/assets/vox.webp"
               alt="Vox, o falcão da VerboVídeo"
-              width="1254"
-              height="1254"
+              width="1120"
+              height="1120"
               loading="lazy"
               decoding="async"
             />
@@ -605,10 +610,10 @@ export default function Home() {
           </div>
           <div className="contact-vibo">
             <img
-              src="/assets/vibo-2.png"
+              src="/assets/vibo-2.webp"
               alt="Vibo 2.0, personagem digital da VerboVídeo"
-              width="1254"
-              height="1254"
+              width="1120"
+              height="1120"
               loading="lazy"
               decoding="async"
             />

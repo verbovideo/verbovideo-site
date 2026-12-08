@@ -1427,7 +1427,7 @@ a {
 .founder-signature strong {
   width: fit-content;
   color: #fff;
-  font-family: "Allura Local", var(--font-signature), "Segoe Script", "Brush Script MT", cursive;
+  font-family: "Allura Local", "Segoe Script", "Brush Script MT", cursive;
   font-size: clamp(38px, 4.1vw, 54px);
   font-weight: 400;
   line-height: 1;

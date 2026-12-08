@@ -20,6 +20,14 @@ function previa(video: string) {
   return video.replace("/assets/videos/", "/assets/previews/");
 }
 
+/**
+ * Texto alternativo da miniatura: diz ao Google (e a leitores de tela) o que o
+ * vídeo mostra. As cópias do carrossel infinito ficam com alt vazio.
+ */
+function textoAlternativo(item: MarqueeItem) {
+  return `${item.style} – ${item.title}`;
+}
+
 // Portfólio em carrossel infinito: os vídeos passam sozinhos, da direita para a
 // esquerda, tocando prévias sem som. Clicar abre o vídeo completo com áudio.
 export function PortfolioMarquee<T extends MarqueeItem>({
@@ -127,7 +135,12 @@ export function PortfolioMarquee<T extends MarqueeItem>({
                 aria-hidden={copia || undefined}
                 tabIndex={copia ? -1 : undefined}
               >
-                <img src={item.poster} alt="" loading="lazy" decoding="async" />
+                <img
+                  src={item.poster}
+                  alt={copia ? "" : textoAlternativo(item)}
+                  loading="lazy"
+                  decoding="async"
+                />
                 {economiaDeDados ? null : (
                   <video
                     data-src={previa(item.video)}
