@@ -20,6 +20,7 @@ import {
 import { trackMetaPixelInitiateCheckout } from "./meta-pixel";
 
 export const instagramUrl = "https://www.instagram.com/verbovideo/";
+export const facebookUrl = "https://www.facebook.com/profile.php?id=61579936280863";
 export const whatsappNumber = "5583993325369";
 
 // Prazo de entrega exibido no site (contado depois do pagamento, das informações e do roteiro aprovado).

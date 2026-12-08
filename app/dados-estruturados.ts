@@ -4,7 +4,7 @@
 // ficam sempre iguais ao que o visitante vê.
 
 import { pacotesPagamento } from "../lib/pagamento-catalogo";
-import { faqs, instagramUrl, whatsappNumber } from "./vitrine";
+import { facebookUrl, faqs, instagramUrl, whatsappNumber } from "./vitrine";
 
 const SITE_URL = "https://verbovideo.com.br";
 
@@ -46,7 +46,7 @@ export function criarDadosEstruturados() {
           { "@type": "Country", name: "Brasil" },
         ],
         founder: { "@type": "Person", name: "Carla Gonçalves" },
-        sameAs: [instagramUrl],
+        sameAs: [instagramUrl, facebookUrl],
         makesOffer: Object.values(pacotesPagamento).map((pacote) => ({
           "@type": "Offer",
           name: pacote.titulo,
