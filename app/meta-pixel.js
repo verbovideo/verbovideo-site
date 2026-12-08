@@ -43,10 +43,6 @@ export function trackMetaPixelPurchase(
   return true;
 }
 
-export function createMetaPixelNoscriptUrl() {
-  return `https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`;
-}
-
 export function createMetaPixelScript() {
   const pixelId = JSON.stringify(META_PIXEL_ID);
   const leadEvent = JSON.stringify(META_PIXEL_LEAD_EVENT);

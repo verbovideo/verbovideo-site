@@ -3271,3 +3271,93 @@ a {
     display: none;
   }
 }
+
+/* Aviso de cookies (aviso-cookies.tsx). Fica acima dos botões fixos do
+   celular até o visitante escolher, e abaixo do player de vídeo. */
+.aviso-cookies {
+  width: min(100% - 24px, 760px);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px 22px;
+  position: fixed;
+  z-index: 150;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(164, 204, 255, .22);
+  border-radius: 16px;
+  background: rgba(7, 24, 47, .97);
+  color: #dce9f9;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.aviso-cookies p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.aviso-cookies a {
+  color: var(--cyan-400);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.aviso-cookies-botoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.aviso-cookies-botoes button {
+  min-width: 108px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.aviso-cookies-recusar {
+  border: 1px solid rgba(164, 204, 255, .45);
+  background: transparent;
+  color: #fff;
+}
+
+.aviso-cookies-aceitar {
+  border: 1px solid transparent;
+  background: var(--blue-500);
+  color: #fff;
+}
+
+.aviso-cookies-botoes button:focus-visible {
+  outline: 3px solid var(--cyan-400);
+  outline-offset: 2px;
+}
+
+@media (max-width: 680px) {
+  .aviso-cookies {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .aviso-cookies-botoes button {
+    flex: 1;
+  }
+}
+
+.preferencias-cookies {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { BotaoPreferenciasCookies } from "../aviso-cookies";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -10,13 +12,14 @@ export const metadata: Metadata = {
 export default function Privacidade() {
   return (
     <main className={styles.page}>
-      <a className={styles.brand} href="/" aria-label="VerboVídeo, voltar ao início">
+      <Link className={styles.brand} href="/" aria-label="VerboVídeo, voltar ao início">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/assets/verbovideo-logo-oficial.png" alt="VerboVídeo" />
-      </a>
+      </Link>
 
       <article className={styles.card}>
         <h1>Política de privacidade</h1>
-        <p className={styles.updated}>Atualizada em 5 de dezembro de 2026.</p>
+        <p className={styles.updated}>Atualizada em 8 de dezembro de 2026.</p>
 
         <p>
           A VerboVídeo, de João Pessoa — PB, produz vídeos publicitários para clientes no Brasil e
@@ -47,12 +50,20 @@ export default function Privacidade() {
           necessário para processar o pagamento.
         </p>
 
-        <h2>Medição de visitas e anúncios</h2>
+        <h2>Cookies, medição de visitas e anúncios</h2>
         <p>
           O site usa ferramentas de medição do Meta (Facebook e Instagram), do Google Analytics e da
           OpenAI para saber quantas pessoas visitam as páginas e quais anúncios trazem contatos e
-          vendas. Essas ferramentas podem usar cookies e identificadores do navegador. Você pode
-          limitar esse uso nas configurações do seu navegador e das suas contas nessas plataformas.
+          vendas. Essas ferramentas usam cookies e identificadores do navegador.
+        </p>
+        <p>
+          <strong>Elas só são ligadas se você clicar em &ldquo;Aceitar&rdquo;</strong> no aviso de
+          cookies que aparece na primeira visita. Se recusar, o site funciona normalmente, sem
+          nenhuma dessas ferramentas. Sua escolha fica salva no seu navegador, e você pode mudá-la
+          quando quiser:
+        </p>
+        <p>
+          <BotaoPreferenciasCookies className={styles.preferencias} />
         </p>
 
         <h2>Seus direitos</h2>
@@ -66,7 +77,7 @@ export default function Privacidade() {
         </p>
 
         <p className={styles.back}>
-          <a href="/">← Voltar ao site</a>
+          <Link href="/">← Voltar ao site</Link>
         </p>
       </article>
     </main>
