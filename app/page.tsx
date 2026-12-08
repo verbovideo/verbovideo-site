@@ -7,6 +7,7 @@ import {
   captureCampaignAttribution,
 } from "./campaign-attribution";
 import { PARCELAS_MAXIMAS, PARCELAS_SEM_JUROS } from "../lib/pagamento-catalogo";
+import { BotaoPreferenciasCookies } from "./aviso-cookies";
 import { dadosEstruturadosJson } from "./dados-estruturados";
 import { trackGoogleAnalyticsFormLead } from "./google-analytics";
 import { PortfolioMarquee } from "./portfolio-marquee";
@@ -725,6 +726,10 @@ export default function Home() {
           <div className="footer-bottom">
             <span>© 2026 VerboVídeo. Todos os direitos reservados.</span>
             <span>João Pessoa — Paraíba • Atendimento no Brasil e no exterior</span>
+            <span>
+              <a href="/privacidade">Política de privacidade</a> •{" "}
+              <BotaoPreferenciasCookies className="preferencias-cookies" />
+            </span>
           </div>
         </footer>
 

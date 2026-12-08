@@ -39,7 +39,12 @@ export function criarDadosEstruturados() {
           addressRegion: "PB",
           addressCountry: "BR",
         },
-        areaServed: { "@type": "Country", name: "Brasil" },
+        // Atende a cidade e região de forma especial (busca local) e o Brasil todo.
+        areaServed: [
+          { "@type": "City", name: "João Pessoa" },
+          { "@type": "State", name: "Paraíba" },
+          { "@type": "Country", name: "Brasil" },
+        ],
         founder: { "@type": "Person", name: "Carla Gonçalves" },
         sameAs: [instagramUrl],
         makesOffer: Object.values(pacotesPagamento).map((pacote) => ({

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AvisoCookies } from "./aviso-cookies";
+import { createConsentLoaderScript, SCRIPT_BLOQUEADO } from "./consentimento-cookies";
 import { createGoogleAnalyticsScript } from "./google-analytics";
-import {
-  createMetaPixelNoscriptUrl,
-  createMetaPixelScript,
-} from "./meta-pixel";
+import { createMetaPixelScript } from "./meta-pixel";
 import { createOpenAiAdsPixelScript } from "./openai-ads";
 
 // Fontes: o site usa Arial/Helvetica e a Allura servida de /assets/fonts
@@ -14,7 +13,7 @@ import { createOpenAiAdsPixelScript } from "./openai-ads";
 const openAiAdsPixelScript = createOpenAiAdsPixelScript();
 const googleAnalyticsScript = createGoogleAnalyticsScript();
 const metaPixelScript = createMetaPixelScript();
-const metaPixelNoscriptUrl = createMetaPixelNoscriptUrl();
+const consentLoaderScript = createConsentLoaderScript();
 
 const SITE_URL = "https://verbovideo.com.br";
 const SITE_TITLE = "Vídeo 3D com Mascote para Empresas | VerboVídeo";
@@ -80,32 +79,34 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <head>
+        {/* Medidores bloqueados (type="text/plain") até o visitante aceitar os
+            cookies; o script "cookies-consentimento" logo abaixo é quem os liga.
+            Ele precisa vir depois deles. Veja consentimento-cookies.js. */}
         <script
           id="google-analytics-measurement"
+          {...SCRIPT_BLOQUEADO}
           dangerouslySetInnerHTML={{ __html: googleAnalyticsScript }}
         />
         <script
           id="openai-ads-measurement-pixel"
+          {...SCRIPT_BLOQUEADO}
           dangerouslySetInnerHTML={{ __html: openAiAdsPixelScript }}
         />
         <script
           id="meta-pixel-base-code"
+          {...SCRIPT_BLOQUEADO}
           dangerouslySetInnerHTML={{ __html: metaPixelScript }}
+        />
+        <script
+          id="cookies-consentimento"
+          dangerouslySetInnerHTML={{ __html: consentLoaderScript }}
         />
       </head>
       <body className="antialiased">
-        <noscript>
-          {/* Meta's required no-JavaScript fallback must remain a raw image. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            height="1"
-            width="1"
-            style={{ display: "none" }}
-            src={metaPixelNoscriptUrl}
-            alt=""
-          />
-        </noscript>
+        {/* Sem o pixel em <noscript>: sem JavaScript não há como pedir o
+            consentimento, então nada é medido. */}
         {children}
+        <AvisoCookies />
       </body>
     </html>
   );

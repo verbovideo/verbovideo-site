@@ -70,3 +70,20 @@
     padding: 26px 20px;
   }
 }
+
+.preferencias {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #c9d6e6;
+  border-radius: 12px;
+  background: #f3f7fc;
+  color: #16314f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.preferencias:hover,
+.preferencias:focus-visible {
+  border-color: #1687ff;
+}

@@ -23,7 +23,6 @@ import {
   trackOpenAiAdsLead,
 } from "../app/openai-ads.js";
 import {
-  createMetaPixelNoscriptUrl,
   createMetaPixelScript,
   META_PIXEL_ID,
   META_PIXEL_LEAD_EVENT,
@@ -282,10 +281,8 @@ test("initializes Meta Pixel globally with one PageView per page load", async ()
   for (const html of pages) {
     assert.equal((html.match(/id="meta-pixel-base-code"/g) ?? []).length, 1);
     assert.match(html, new RegExp(META_PIXEL_ID));
-    assert.match(
-      html.replaceAll("&amp;", "&"),
-      new RegExp(createMetaPixelNoscriptUrl().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
-    );
+    // Sem JavaScript não há como pedir consentimento: nada de pixel em <noscript>.
+    assert.doesNotMatch(html, /facebook\.com\/tr\?/);
   }
 });
 
