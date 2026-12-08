@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -89,14 +89,14 @@ test("as miniaturas do portfólio têm texto alternativo (as cópias do carrosse
 });
 
 test("cada página declara a própria URL canônica", async () => {
-  for (const pagina of ["/privacidade", "/video-publicitario", "/oferta"]) {
+  for (const pagina of ["/privacidade", "/video-publicitario", "/oferta", "/turismo"]) {
     const html = await (await renderPage(pagina)).text();
     assert.equal(canonical(html), `${SITE}${pagina}`, pagina);
   }
 });
 
 test("a página de anúncios e a landing mostram a imagem de prévia com endereço completo", async () => {
-  for (const pagina of ["/oferta", "/video-publicitario"]) {
+  for (const pagina of ["/oferta", "/video-publicitario", "/turismo"]) {
     const html = await (await renderPage(pagina)).text();
     assert.match(metaContent(html, "property", "og:image") ?? "", /^https:\/\/verbovideo\.com\.br\//, pagina);
   }
@@ -125,7 +125,40 @@ test("robots.txt e sitemap.xml saem como texto/XML e apontam para o domínio ofi
   ]);
   assert.match(robots, /^Sitemap: https:\/\/verbovideo\.com\.br\/sitemap\.xml$/m);
   assert.match(sitemap, /<loc>https:\/\/verbovideo\.com\.br\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/verbovideo\.com\.br\/turismo<\/loc>/);
   assert.doesNotMatch(sitemap, /\/oferta|\/pagamento/);
+});
+
+test("a página de turismo mostra todos os vídeos de turismo, preços do catálogo e FAQ do setor", async () => {
+  const response = await renderPage("/turismo");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /<title>Vídeo com Mascote 3D para Agências de Turismo \| VerboVídeo<\/title>/);
+  assert.match(html, /<h1[^>]*>Vídeo com mascote 3D para agências de viagem, excursões e passeios<\/h1>/);
+  assert.doesNotMatch(metaContent(html, "name", "robots") ?? "", /noindex/);
+
+  const fonte = await readFile(new URL("../app/vitrine.tsx", import.meta.url), "utf8");
+  const totalDeTurismo = (fonte.match(/category: "Turismo"/g) ?? []).length;
+  assert.ok(totalDeTurismo >= 10, "o portfólio deveria ter vídeos de turismo");
+  const cards = html.match(/aria-label="Assistir ao vídeo [^"]+"/g) ?? [];
+  assert.equal(cards.length, totalDeTurismo);
+  assert.match(html, new RegExp(`${totalDeTurismo} vídeos de turismo no portfólio`));
+
+  for (const preco of ["R$\u00a0157", "R$\u00a0257", "R$\u00a0100"]) {
+    assert.ok(html.includes(preco), `preço ${preco} na página`);
+  }
+  assert.match(html, /wa\.me\/5583993325369\?text=[^"]*turismo/i);
+
+  const blocoJson = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
+  assert.ok(blocoJson, "dados estruturados presentes");
+  const tipos = JSON.parse(blocoJson)["@graph"].map((item) => item["@type"]);
+  assert.deepEqual(tipos, ["Service", "FAQPage", "BreadcrumbList"]);
+});
+
+test("a página inicial leva à página de turismo", async () => {
+  const html = await (await renderPage("/")).text();
+  assert.match(html, /<a[^>]*href="\/turismo"/);
 });
 
 test("parseRange entende os formatos de Range usados pelos navegadores", () => {

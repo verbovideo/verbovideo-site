@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   buildWhatsAppUrl,
@@ -354,7 +355,15 @@ export default function Home() {
             <strong>Centenas de projetos entregues, para todos os segmentos:</strong>
             <ul aria-label="Alguns segmentos atendidos">
               {segmentosAtendidos.map((segmento) => (
-                <li key={segmento}>{segmento}</li>
+                <li key={segmento}>
+                  {segmento === "Turismo" ? (
+                    <Link href="/turismo" className="segment-link">
+                      Turismo <span aria-hidden="true">→</span>
+                    </Link>
+                  ) : (
+                    segmento
+                  )}
+                </li>
               ))}
               <li>e muito mais</li>
             </ul>
@@ -705,6 +714,7 @@ export default function Home() {
               <a href={whatsappLink} target="_blank" rel="noreferrer">
                 WhatsApp ↗
               </a>
+              <Link href="/turismo">Vídeos para turismo</Link>
             </div>
           </div>
           <div className="footer-bottom">
