@@ -26,7 +26,7 @@ import {
 import styles from "./page.module.css";
 
 const videosDeTurismo = portfolio.filter((item) => item.category === "Turismo");
-const perguntas = perguntasTurismo(videosDeTurismo.length, PRAZO_DE_ENTREGA);
+const perguntas = perguntasTurismo(PRAZO_DE_ENTREGA);
 const dadosEstruturados = dadosEstruturadosTurismo(perguntas);
 
 function BotaoWhatsApp({ href, children }: Readonly<{ href: string; children: React.ReactNode }>) {
@@ -118,7 +118,7 @@ export default function TurismoPage() {
               </a>
             </div>
             <ul className={styles.heroProof} aria-label="Resumo">
-              <li>{`${videosDeTurismo.length} vídeos de turismo no portfólio`}</li>
+              <li>Centenas de vídeos entregues</li>
               <li>{`Entrega em até ${PRAZO_DE_ENTREGA} após o roteiro aprovado`}</li>
               <li>{pagamentoResumo}</li>
             </ul>
@@ -128,9 +128,10 @@ export default function TurismoPage() {
         <section className={styles.portfolioSection} id="videos" aria-labelledby="videos-titulo">
           <div className={styles.sectionHeading}>
             <p>PORTFÓLIO DE TURISMO</p>
-            <h2 id="videos-titulo">Vídeos que já fizemos para o turismo.</h2>
+            <h2 id="videos-titulo">Alguns vídeos que já fizemos para o turismo.</h2>
             <span>
-              Agências, excursões, passeios, transfers e destinos no Brasil e no
+              Uma pequena amostra das centenas de vídeos que já entregamos:
+              agências, excursões, passeios, transfers e destinos no Brasil e no
               exterior. Toque em um vídeo para assistir com som.
             </span>
           </div>

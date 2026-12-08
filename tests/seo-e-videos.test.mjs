@@ -143,7 +143,10 @@ test("a página de turismo mostra todos os vídeos de turismo, preços do catál
   assert.ok(totalDeTurismo >= 10, "o portfólio deveria ter vídeos de turismo");
   const cards = html.match(/aria-label="Assistir ao vídeo [^"]+"/g) ?? [];
   assert.equal(cards.length, totalDeTurismo);
-  assert.match(html, new RegExp(`${totalDeTurismo} vídeos de turismo no portfólio`));
+  // O portfólio do site é só uma amostra: a página não pode sugerir que são só esses vídeos.
+  assert.match(html, /Centenas de vídeos entregues/);
+  assert.match(html, /amostra das centenas de vídeos/);
+  assert.doesNotMatch(html, new RegExp(`${totalDeTurismo} vídeos de turismo`));
 
   for (const preco of ["R$\u00a0157", "R$\u00a0257", "R$\u00a0100"]) {
     assert.ok(html.includes(preco), `preço ${preco} na página`);

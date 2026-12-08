@@ -101,11 +101,12 @@ export const precos = [
   },
 ] as const;
 
-export function perguntasTurismo(quantidadeDeVideos: number, prazo: string) {
+export function perguntasTurismo(prazo: string) {
   return [
     {
       question: "Vocês já fizeram vídeos para turismo?",
-      answer: `Sim. Esta página mostra ${quantidadeDeVideos} vídeos de turismo do nosso portfólio, para agências de viagem, excursões, passeios, transfers e destinos no Brasil e no exterior.`,
+      answer:
+        "Sim. Já entregamos centenas de vídeos para empresas de todos os segmentos, incluindo agências de viagem, excursões, passeios, transfers e destinos no Brasil e no exterior. Os vídeos desta página são só uma amostra.",
     },
     {
       question: "Preciso já ter um mascote?",
