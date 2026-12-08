@@ -424,10 +424,10 @@ test("keeps pricing on the full site and removes prices and forms from the landi
   assert.match(home, /href="#resultados"/);
   assert.match(home, /VOX — Visão para criar\. Precisão para entregar\./);
   assert.match(home, /Visão estratégica\. Execução precisa\. Resultado que ganha alcance\./);
-  assert.match(home, /src="\/assets\/vox\.png"/);
+  assert.match(home, /src="\/assets\/vox\.webp"/);
   assert.doesNotMatch(home, /Ele é o Vibo, o mascote oficial da VerboVídeo/);
   assert.match(home, /Vamos transformar sua ideia em um vídeo\?/);
-  assert.match(home, /src="\/assets\/vibo-2\.png"/);
+  assert.match(home, /src="\/assets\/vibo-2\.webp"/);
   assert.match(home, /src="\/assets\/videos\/turismo-excursoes-3d\.mp4"/);
 
   assert.match(

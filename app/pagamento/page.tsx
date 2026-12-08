@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Pagamento | VerboVídeo",
   robots: { index: false, follow: false },
+  alternates: { canonical: "/pagamento" },
 };
 
 const whatsappNumber = "5583993325369";

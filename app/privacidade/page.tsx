@@ -4,6 +4,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "Política de privacidade | VerboVídeo",
   description: "Como a VerboVídeo usa os dados de quem entra em contato ou compra pelo site.",
+  alternates: { canonical: "/privacidade" },
 };
 
 export default function Privacidade() {

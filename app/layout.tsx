@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Allura, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { createGoogleAnalyticsScript } from "./google-analytics";
 import {
@@ -8,31 +7,51 @@ import {
 } from "./meta-pixel";
 import { createOpenAiAdsPixelScript } from "./openai-ads";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const allura = Allura({
-  variable: "--font-signature",
-  weight: "400",
-  subsets: ["latin"],
-});
+// Fontes: o site usa Arial/Helvetica e a Allura servida de /assets/fonts
+// (veja globals.css). As fontes do Google (Geist/Allura via next/font) foram
+// removidas porque não eram usadas e geravam 14 pré-carregamentos com erro 404.
 
 const openAiAdsPixelScript = createOpenAiAdsPixelScript();
 const googleAnalyticsScript = createGoogleAnalyticsScript();
 const metaPixelScript = createMetaPixelScript();
 const metaPixelNoscriptUrl = createMetaPixelNoscriptUrl();
 
+const SITE_URL = "https://verbovideo.com.br";
+const SITE_TITLE = "Vídeo 3D com Mascote para Empresas | VerboVídeo";
+const SITE_DESCRIPTION =
+  "Produtora de vídeos publicitários em João Pessoa–PB. Vídeos 3D com o mascote da sua empresa, roteiro e locução inclusos, para todo o Brasil e o exterior.";
+const SHARE_IMAGE = {
+  url: "/og-image.jpg",
+  width: 1200,
+  height: 630,
+  alt: "VerboVídeo: vídeos publicitários em 3D com o mascote da sua empresa",
+};
+
 export const metadata: Metadata = {
-  title: "VerboVídeo | Vídeos 3D e realistas cinematográficos",
-  description:
-    "Produtora de vídeos publicitários em João Pessoa–PB. Vídeos 3D, realistas cinematográficos, mascotes, avatares e criativos para empresas do Brasil e do exterior.",
+  // Base dos endereços absolutos (prévia no WhatsApp/Instagram e URL canônica).
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  // Atenção: toda página nova precisa declarar a própria URL canônica em
+  // `alternates.canonical`; senão herda esta e o Google a trata como cópia da home.
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    siteName: "VerboVídeo",
+    type: "website",
+    locale: "pt_BR",
+    images: [SHARE_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [SHARE_IMAGE.url],
+  },
   other: {
     "codex-preview": "development",
   },
@@ -74,9 +93,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: metaPixelScript }}
         />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${allura.variable} antialiased`}
-      >
+      <body className="antialiased">
         <noscript>
           {/* Meta's required no-JavaScript fallback must remain a raw image. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}

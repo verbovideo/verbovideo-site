@@ -13,6 +13,7 @@ export const metadata: Metadata = {
       "Produção rápida e personalizada de vídeos para anúncios, redes sociais e campanhas.",
     type: "website",
     locale: "pt_BR",
+    images: ["/og-image.jpg"],
   },
 };
 
