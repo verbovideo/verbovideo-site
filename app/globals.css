@@ -2256,6 +2256,21 @@ a {
   color: var(--cyan-400);
 }
 
+.segment-strip li:has(.segment-link) {
+  border-color: rgba(32, 216, 242, .5);
+}
+
+.segment-strip .segment-link {
+  color: var(--cyan-400);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.segment-strip .segment-link:hover,
+.segment-strip .segment-link:focus-visible {
+  text-decoration: underline;
+}
+
 .pricing-section {
   padding: 118px max(28px, calc((100vw - 1180px) / 2)) 105px;
   position: relative;
