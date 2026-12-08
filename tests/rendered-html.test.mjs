@@ -610,3 +610,23 @@ test("form submissions send one Meta Lead immediately before WhatsApp opens", ()
   assert.deepEqual(calls, [["track", META_PIXEL_LEAD_EVENT]]);
   assert.equal(trackMetaPixelLead({}), false);
 });
+
+test("a FAQ responde quanto custa, com os mesmos preços do checkout", async () => {
+  const html = await (await renderPage("/")).text();
+  assert.match(html, /Quanto custa um vídeo com mascote para a minha empresa\?/);
+  assert.match(
+    html,
+    /O vídeo de 30 segundos com mascote personalizado sai por R\$\s157, e o de 60 segundos, por R\$\s257\. No combo de 4 ou mais vídeos de 30 segundos, cada um sai por R\$\s100\./,
+  );
+});
+
+test("no celular, uma linha diz o que é vendido logo abaixo do título", async () => {
+  const [html, stylesheet] = await Promise.all([
+    renderPage("/").then((response) => response.text()),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+  ]);
+  assert.match(html, /<p class="hero-oferta-curta">/);
+  assert.match(html, /o mascote da sua empresa/);
+  assert.match(stylesheet, /\n\.hero-oferta-curta\s*\{\s*display:\s*none;/);
+  assert.match(stylesheet, /\.hero \.hero-oferta-curta\s*\{\s*order:\s*2;\s*display:\s*block;/);
+});

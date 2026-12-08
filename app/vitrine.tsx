@@ -39,7 +39,17 @@ export const segmentosAtendidos = [
   "Serviços em geral",
 ];
 
+// Preços citados nas respostas: vêm do catálogo de pagamento, então ficam
+// sempre iguais aos do checkout.
+const preco30 = formatarReais(pacotesPagamento["profissional-30"].precoUnitario);
+const preco60 = formatarReais(pacotesPagamento["profissional-60"].precoUnitario);
+const precoCombo = formatarReais(pacotesPagamento["combo-4"].precoUnitario);
+
 export const faqs = [
+  {
+    question: "Quanto custa um vídeo com mascote para a minha empresa?",
+    answer: `O vídeo de 30 segundos com mascote personalizado sai por ${preco30}, e o de 60 segundos, por ${preco60}. No combo de ${COMBO_MINIMO} ou mais vídeos de 30 segundos, cada um sai por ${precoCombo}. Roteiro, locução e edição estão inclusos, e dá para pagar no Pix ou no cartão em até ${PARCELAS_MAXIMAS}x.`,
+  },
   {
     question: "O que preciso enviar para começar?",
     answer:

@@ -209,6 +209,11 @@ export default function Home() {
             <h1>
               Sua marca merece ser <em>vista, lembrada</em> e escolhida.
             </h1>
+            {/* Só no celular: diz o que é vendido antes do vídeo da primeira tela. */}
+            <p className="hero-oferta-curta">
+              Vídeo publicitário em 3D com <strong>o mascote da sua empresa</strong>,
+              pronto em até {PRAZO_DE_ENTREGA} após o roteiro aprovado.
+            </p>
             <p className="hero-description">
               Transformamos ideias em vídeos 3D e realistas cinematográficos
               que conectam, valorizam seu negócio e despertam no cliente a

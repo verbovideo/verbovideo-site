@@ -244,6 +244,20 @@ a {
   line-height: 1.65;
 }
 
+/* Linha curta com a oferta: aparece só no celular (veja a última regra de 680px). */
+.hero-oferta-curta {
+  display: none;
+  margin: 14px 0 0;
+  color: #c9d6e8;
+  font-size: 16px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.hero-oferta-curta strong {
+  color: var(--cyan-400);
+}
+
 .hero-price-callout {
   max-width: 590px;
   margin: 22px 0 0;
@@ -3204,6 +3218,11 @@ a {
   .hero h1 {
     order: 2;
     font-size: clamp(38px, 11vw, 54px);
+  }
+
+  .hero .hero-oferta-curta {
+    order: 2;
+    display: block;
   }
 
   .hero-visual {
