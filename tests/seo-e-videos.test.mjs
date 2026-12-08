@@ -50,6 +50,14 @@ test("a página inicial tem title com palavra-chave, prévia de compartilhamento
   assert.equal(metaContent(html, "name", "twitter:card"), "summary_large_image");
 });
 
+test("a página inicial tem a verificação do Google Search Console", async () => {
+  const html = await (await renderPage("/")).text();
+  assert.equal(
+    metaContent(html, "name", "google-site-verification"),
+    "fawhIsznvCxCzzliaE2ikOfuG5NJoRuJo5NsoiVCzlA",
+  );
+});
+
 test("não pré-carrega fontes que não existem no servidor", async () => {
   const html = await (await renderPage("/")).text();
   assert.doesNotMatch(html, /\.vinext\/fonts\//);

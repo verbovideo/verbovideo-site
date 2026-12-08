@@ -51,6 +51,11 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [SHARE_IMAGE.url],
   },
+  // Prova para o Google Search Console de que o site é da VerboVídeo.
+  // Não remover: sem ela o Search Console perde o acesso ao site.
+  verification: {
+    google: "fawhIsznvCxCzzliaE2ikOfuG5NJoRuJo5NsoiVCzlA",
+  },
   other: {
     "codex-preview": "development",
   },
