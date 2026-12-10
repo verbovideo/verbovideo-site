@@ -611,7 +611,8 @@ export const pacotesAnimados = [
     features: [
       "1 estilo de animação à sua escolha",
       "Roteiro e locução profissional",
-      "Textos, logo e telefone na tela",
+      "Logomarca da sua empresa no vídeo",
+      "Textos e telefone na tela",
       "Trilha leve e capa para o WhatsApp",
       "Até 3 ajustes no vídeo",
     ],
@@ -628,7 +629,8 @@ export const pacotesAnimados = [
     features: [
       "1 estilo de animação à sua escolha",
       "Roteiro e locução profissional",
-      "Textos, logo e telefone na tela",
+      "Logomarca da sua empresa no vídeo",
+      "Textos e telefone na tela",
       "Trilha leve e capa para o WhatsApp",
       "Até 5 ajustes no vídeo",
     ],
@@ -664,8 +666,8 @@ export function AnimadoSection({
         <p className="section-kicker">NOVO • VÍDEO ANIMADO</p>
         <h2>Explique seu serviço com uma animação sob medida.</h2>
         <p>
-          Sem mascote: ilustrações, textos e gráficos animados com as cores e a logo da sua empresa.
-          Texto sempre certinho, visual limpo e ajustes rápidos.
+          Sem mascote: ilustrações, textos e gráficos animados com locução profissional,
+          a logomarca e as cores da sua empresa. Texto sempre certinho, visual limpo e ajustes rápidos.
         </p>
       </div>
 
