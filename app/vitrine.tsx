@@ -649,7 +649,11 @@ export const estilosAnimados = [
 ];
 
 // Vídeo de exemplo exibido na seção. Deixe null para mostrar só os estilos.
-export const exemploAnimado: { video: string; poster: string; legenda: string } | null = null;
+export const exemploAnimado: { video: string; poster: string; legenda: string } | null = {
+  video: "/assets/videos/animado-localiza-barata.mp4",
+  poster: "/assets/posters/animado-localiza-barata.jpg",
+  legenda: "Exemplo: Localiza Dedetizadora • fotos animadas com textos",
+};
 
 export function AnimadoSection({
   packageWhatsappLinks,
