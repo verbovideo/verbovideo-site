@@ -649,11 +649,7 @@ export const estilosAnimados = [
 ];
 
 // Vídeo de exemplo exibido na seção. Deixe null para mostrar só os estilos.
-export const exemploAnimado: { video: string; poster: string; legenda: string } | null = {
-  video: "/assets/videos/animado-solaris360.mp4",
-  poster: "/assets/posters/animado-solaris360.jpg",
-  legenda: "Exemplo: Solaris 360, energia solar • estilo 2D ilustrado • 24s",
-};
+export const exemploAnimado: { video: string; poster: string; legenda: string } | null = null;
 
 export function AnimadoSection({
   packageWhatsappLinks,
