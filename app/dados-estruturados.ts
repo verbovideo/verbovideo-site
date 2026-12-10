@@ -47,7 +47,7 @@ export function criarDadosEstruturados() {
         ],
         founder: { "@type": "Person", name: "Carla Gonçalves" },
         sameAs: [instagramUrl, facebookUrl],
-        makesOffer: Object.values(pacotesPagamento).map((pacote) => ({
+        makesOffer: Object.entries(pacotesPagamento).map(([id, pacote]) => ({
           "@type": "Offer",
           name: pacote.titulo,
           description: pacote.combo
@@ -55,7 +55,7 @@ export function criarDadosEstruturados() {
             : pacote.descricao,
           price: pacote.precoUnitario.toFixed(2),
           priceCurrency: "BRL",
-          url: `${SITE_URL}/#formatos`,
+          url: `${SITE_URL}/${id.startsWith("animado-") ? "#video-animado" : "#formatos"}`,
           itemOffered: { "@type": "Service", name: pacote.titulo },
         })),
       },
