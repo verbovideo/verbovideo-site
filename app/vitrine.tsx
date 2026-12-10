@@ -657,12 +657,9 @@ export const estilosAnimados = [
   { nome: "Motion com logo", uso: "Sua marca em destaque, com as cores da empresa" },
 ];
 
-// Vídeo de exemplo exibido na seção. Deixe null para mostrar só os estilos.
-export const exemploAnimado: { video: string; poster: string; legenda: string } | null = {
-  video: "/assets/videos/animado-localiza-barata.mp4",
-  poster: "/assets/posters/animado-localiza-barata.jpg",
-  legenda: "Exemplo: Localiza Dedetizadora • fotos animadas com textos",
-};
+// Exemplos da seção: todos os vídeos do portfólio na categoria "Vídeo animado".
+// Para incluir um novo, basta adicioná-lo ao portfólio com essa categoria.
+export const exemplosAnimados = portfolio.filter((item) => item.category === "Vídeo animado");
 
 export function AnimadoSection({
   packageWhatsappLinks,
@@ -680,33 +677,36 @@ export function AnimadoSection({
         </p>
       </div>
 
-      <div className={"animado-layout" + (exemploAnimado ? " com-exemplo" : "")}>
-        <div className="animado-vitrine">
-          {exemploAnimado ? (
-            <figure className="animado-exemplo">
-              <video
-                src={exemploAnimado.video}
-                poster={exemploAnimado.poster}
-                controls
-                playsInline
-                preload="none"
-              />
-              <figcaption>{exemploAnimado.legenda}</figcaption>
+      {exemplosAnimados.length ? (
+        <div
+          className={"animado-carrossel" + (exemplosAnimados.length === 1 ? " unico" : "")}
+          aria-label="Exemplos de vídeos animados"
+        >
+          {exemplosAnimados.map((item) => (
+            <figure className="animado-exemplo" key={item.video}>
+              <video src={item.video} poster={item.poster} controls playsInline preload="none" />
+              <figcaption>
+                <strong>{item.title}</strong>
+                <span>{item.style} • {item.duration}</span>
+              </figcaption>
             </figure>
-          ) : null}
-          <div className="animado-estilos">
-            <p className="animado-estilos-titulo">Escolha o estilo</p>
-            <ul>
-              {estilosAnimados.map((estilo) => (
-                <li key={estilo.nome}>
-                  <strong>{estilo.nome}</strong>
-                  <span>{estilo.uso}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          ))}
         </div>
+      ) : null}
 
+      <div className="animado-estilos">
+        <p className="animado-estilos-titulo">Escolha o estilo do seu vídeo</p>
+        <ul>
+          {estilosAnimados.map((estilo) => (
+            <li key={estilo.nome}>
+              <strong>{estilo.nome}</strong>
+              <span>{estilo.uso}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="animado-layout">
         <div className="pricing-grid animado-grid">
           {pacotesAnimados.map((item) => (
             <article
