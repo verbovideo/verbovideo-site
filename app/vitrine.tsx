@@ -166,6 +166,14 @@ export const portfolio = [
     poster: "/assets/posters/controle-pragas-residencial.jpg",
   },
   {
+    title: "Barata de esgoto: alerta que informa",
+    category: "Vídeo animado",
+    style: "Fotos animadas com textos • Controle de pragas",
+    duration: "1min57",
+    video: "/assets/videos/animado-localiza-barata.mp4",
+    poster: "/assets/posters/animado-localiza-barata.jpg",
+  },
+  {
     title: "Mobilidade com personalidade",
     category: "Outros segmentos",
     style: "Mascote e transformação 3D",
@@ -336,6 +344,7 @@ export const filters = [
   "Construção civil",
   "Cinematográfico",
   "Educação",
+  "Vídeo animado",
   "Outros segmentos",
 ];
 
