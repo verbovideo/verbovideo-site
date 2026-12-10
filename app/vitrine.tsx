@@ -521,7 +521,8 @@ export function PricingSection({
         <p className="section-kicker">ESCOLHA O FORMATO IDEAL</p>
         <h2>Qualidade profissional em três opções bem definidas.</h2>
         <p>
-          Todos os formatos incluem um mascote personalizado por vídeo. Para vídeos com mais de 60 segundos, consulte nosso atendimento pelo WhatsApp.
+          Todos os formatos incluem um mascote personalizado por vídeo. Para vídeos com mais de 60 segundos, consulte nosso atendimento pelo WhatsApp.{" "}
+          <a className="pricing-animado-link" href="#video-animado">Prefere sem mascote? Conheça o Vídeo Animado ↓</a>
         </p>
       </div>
       <div className="pricing-grid three-columns">
@@ -591,6 +592,152 @@ export function PricingSection({
         <div>
           <strong>PROJETO MAIOR?</strong>
           <span><a href={quoteWhatsappLink} target="_blank" rel="noreferrer">Consulte valores para vídeos acima de 60 segundos pelo WhatsApp.</a></span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Vídeo Animado: linha à parte, sem mascote, feita por animação digital (código).
+// Os preços vêm do catálogo de pagamento (lib/pagamento-catalogo.ts).
+export const pacotesAnimados = [
+  {
+    id: "animado-30",
+    name: "Vídeo Animado 30s",
+    duration: "30 segundos • até 8 cenas",
+    price: String(pacotesPagamento["animado-30"].precoUnitario),
+    badge: "DIRETO AO PONTO",
+    description: "Animação com textos e ilustrações para apresentar sua empresa, produto ou serviço com clareza.",
+    features: [
+      "1 estilo de animação à sua escolha",
+      "Roteiro e locução profissional",
+      "Logomarca da sua empresa no vídeo",
+      "Textos e telefone na tela",
+      "Trilha leve e capa para o WhatsApp",
+      "Até 3 ajustes no vídeo",
+    ],
+    featured: true,
+    whatsappMessage: `Olá, equipe da VerboVídeo! Vim pelo site e quero o Vídeo Animado de 30 segundos por R$ ${pacotesPagamento["animado-30"].precoUnitario}.`,
+  },
+  {
+    id: "animado-60",
+    name: "Vídeo Animado 60s",
+    duration: "60 segundos • até 15 cenas",
+    price: String(pacotesPagamento["animado-60"].precoUnitario),
+    badge: "EXPLICAÇÃO COMPLETA",
+    description: "Mais tempo para explicar seu serviço do começo ao fim, passo a passo.",
+    features: [
+      "1 estilo de animação à sua escolha",
+      "Roteiro e locução profissional",
+      "Logomarca da sua empresa no vídeo",
+      "Textos e telefone na tela",
+      "Trilha leve e capa para o WhatsApp",
+      "Até 5 ajustes no vídeo",
+    ],
+    featured: false,
+    whatsappMessage: `Olá, equipe da VerboVídeo! Vim pelo site e quero o Vídeo Animado de 60 segundos por R$ ${pacotesPagamento["animado-60"].precoUnitario}.`,
+  },
+];
+
+export const estilosAnimados = [
+  { nome: "2D ilustrado", uso: "Cenários e objetos desenhados, ideal para explicar serviços" },
+  { nome: "Mão escrevendo", uso: "Quadro ou caderno desenhado na hora, passo a passo" },
+  { nome: "Tipográfico", uso: "A mensagem em textos animados, com ritmo e impacto" },
+  { nome: "Infográfico", uso: "Números, gráficos e comparativos que ganham vida" },
+  { nome: "Fotos animadas", uso: "Suas fotos e produtos em movimento, com textos" },
+  { nome: "Motion com logo", uso: "Sua marca em destaque, com as cores da empresa" },
+];
+
+// Vídeo de exemplo exibido na seção. Deixe null para mostrar só os estilos.
+export const exemploAnimado: { video: string; poster: string; legenda: string } | null = {
+  video: "/assets/videos/animado-solaris360.mp4",
+  poster: "/assets/posters/animado-solaris360.jpg",
+  legenda: "Exemplo: Solaris 360, energia solar • estilo 2D ilustrado • 24s",
+};
+
+export function AnimadoSection({
+  packageWhatsappLinks,
+}: {
+  packageWhatsappLinks: Record<string, string>;
+}) {
+  return (
+    <section className="pricing-section animado-section" id="video-animado">
+      <div className="pricing-heading">
+        <p className="section-kicker">NOVO • VÍDEO ANIMADO</p>
+        <h2>Explique seu serviço com uma animação sob medida.</h2>
+        <p>
+          Sem mascote: ilustrações, textos e gráficos animados com locução profissional,
+          a logomarca e as cores da sua empresa. Texto sempre certinho, visual limpo e ajustes rápidos.
+        </p>
+      </div>
+
+      <div className={"animado-layout" + (exemploAnimado ? " com-exemplo" : "")}>
+        <div className="animado-vitrine">
+          {exemploAnimado ? (
+            <figure className="animado-exemplo">
+              <video
+                src={exemploAnimado.video}
+                poster={exemploAnimado.poster}
+                controls
+                playsInline
+                preload="none"
+              />
+              <figcaption>{exemploAnimado.legenda}</figcaption>
+            </figure>
+          ) : null}
+          <div className="animado-estilos">
+            <p className="animado-estilos-titulo">Escolha o estilo</p>
+            <ul>
+              {estilosAnimados.map((estilo) => (
+                <li key={estilo.nome}>
+                  <strong>{estilo.nome}</strong>
+                  <span>{estilo.uso}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="pricing-grid animado-grid">
+          {pacotesAnimados.map((item) => (
+            <article
+              className={"price-card " + (item.featured ? "featured-light" : "")}
+              key={item.id}
+            >
+              <span className="popular-badge">{item.badge}</span>
+              <p className="price-name">{item.name}</p>
+              <h3>{item.duration}</h3>
+              <p className="price-description">{item.description}</p>
+              <div className="price-value" aria-label={`R$ ${item.price}`}>
+                <span className="price-label">INVESTIMENTO</span>
+                <div className="price-current" aria-hidden="true">
+                  <strong>
+                    <small>R$</small>
+                    {item.price}
+                  </strong>
+                </div>
+                <small className="price-caption">por vídeo</small>
+              </div>
+              <ul>
+                {item.features.map((feature) => (
+                  <li key={feature}>
+                    <span>✓</span>
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <PlanPaymentForm packageId={item.id as PacoteId} />
+              <a
+                className="plan-whatsapp-cta"
+                href={packageWhatsappLinks[item.id]}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Falar no WhatsApp sobre ${item.name} por R$ ${item.price}`}
+              >
+                Quero este vídeo no WhatsApp <span aria-hidden="true">→</span>
+              </a>
+            </article>
+          ))}
         </div>
       </div>
     </section>

@@ -87,7 +87,7 @@ test("a página inicial publica dados estruturados válidos (empresa, ofertas e 
   assert.equal(empresa.telephone, "+55 83 99332-5369");
   assert.deepEqual(
     empresa.makesOffer.map((oferta) => oferta.price),
-    ["157.00", "257.00", "100.00"],
+    ["157.00", "257.00", "100.00", "297.00", "397.00"],
   );
   assert.ok(faq.mainEntity.length >= 5);
   for (const pergunta of faq.mainEntity) {

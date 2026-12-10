@@ -8,7 +8,12 @@ export const PARCELAS_SEM_JUROS = 3;
 export const COMBO_MINIMO = 4;
 export const COMBO_MAXIMO = 20;
 
-export type PacoteId = "profissional-30" | "profissional-60" | "combo-4";
+export type PacoteId =
+  | "profissional-30"
+  | "profissional-60"
+  | "combo-4"
+  | "animado-30"
+  | "animado-60";
 
 type Pacote = {
   titulo: string;
@@ -35,6 +40,19 @@ export const pacotesPagamento: Record<PacoteId, Pacote> = {
     descricao: "Vídeos publicitários de 30 segundos, 1 mascote por vídeo",
     precoUnitario: 100,
     combo: true,
+  },
+  // Vídeo Animado: feito por código (2D, mão escrevendo, tipográfico, infográfico etc.), sem mascote.
+  "animado-30": {
+    titulo: "Vídeo Animado 30s",
+    descricao: "Vídeo animado de 30 segundos, até 8 cenas, com roteiro e locução",
+    precoUnitario: 297,
+    combo: false,
+  },
+  "animado-60": {
+    titulo: "Vídeo Animado 60s",
+    descricao: "Vídeo animado de 60 segundos, até 15 cenas, com roteiro e locução",
+    precoUnitario: 397,
+    combo: false,
   },
 };
 

@@ -21,6 +21,8 @@ import {
   portfolio,
   PRAZO_DE_ENTREGA,
   PricingSection,
+  AnimadoSection,
+  pacotesAnimados,
   faqs,
   segmentosAtendidos,
   VideoModal,
@@ -106,7 +108,7 @@ export default function Home() {
   const packageWhatsappLinks = useMemo(
     () =>
       Object.fromEntries(
-        packages.map((item) => [
+        [...packages, ...pacotesAnimados].map((item) => [
           item.id,
           buildWhatsAppUrl(whatsappNumber, item.whatsappMessage, attribution),
         ]),
@@ -385,6 +387,8 @@ export default function Home() {
         </section>
 
         <PricingSection packageWhatsappLinks={packageWhatsappLinks} quoteWhatsappLink={whatsappLink} />
+
+        <AnimadoSection packageWhatsappLinks={packageWhatsappLinks} />
 
         <section className="services-intro" id="servicos">
           <div className="section-heading-row">

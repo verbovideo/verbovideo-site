@@ -16,6 +16,8 @@ import {
   portfolio,
   PRAZO_DE_ENTREGA,
   PricingSection,
+  AnimadoSection,
+  pacotesAnimados,
   segmentosAtendidos,
   VideoModal,
   whatsappNumber,
@@ -90,7 +92,7 @@ export default function Oferta() {
   const packageWhatsappLinks = useMemo(
     () =>
       Object.fromEntries(
-        packages.map((item) => [item.id, buildWhatsAppUrl(whatsappNumber, item.whatsappMessage, attribution)]),
+        [...packages, ...pacotesAnimados].map((item) => [item.id, buildWhatsAppUrl(whatsappNumber, item.whatsappMessage, attribution)]),
       ),
     [attribution],
   );
@@ -208,6 +210,8 @@ export default function Oferta() {
         </section>
 
         <PricingSection packageWhatsappLinks={packageWhatsappLinks} quoteWhatsappLink={whatsappLink} />
+
+        <AnimadoSection packageWhatsappLinks={packageWhatsappLinks} />
 
         <section className={styles.steps} aria-labelledby="oferta-como">
           <p className={styles.kicker}>COMO FUNCIONA</p>
