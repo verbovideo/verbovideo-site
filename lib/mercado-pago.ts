@@ -4,6 +4,7 @@
 // Documentação: https://www.mercadopago.com.br/developers/pt/reference/online-payments/checkout-pro/create-order/post
 
 import { randomBytes } from "node:crypto";
+import { registrarNovoPedido } from "./avisos-pedidos.mjs";
 import {
   formatosDeVideo,
   PARCELAS_MAXIMAS,
@@ -213,6 +214,14 @@ export async function criarCheckout(
       "O token configurado é de TESTE. Troque MERCADO_PAGO_ACCESS_TOKEN pela credencial de produção " +
         "ou defina MERCADO_PAGO_PERMITIR_TESTE=sim num ambiente de teste.",
     );
+  }
+  if (dados.id && !hostLocalDeTeste) {
+    try {
+      registrarNovoPedido({ id: dados.id, referencia, pacote: pedido.titulo, centavos: Math.round(pedido.total * 100) });
+    } catch {
+      // Um problema no painel não deve impedir o cliente de seguir para o pagamento.
+      console.warn("[avisos-pedidos] pedido não registrado no painel");
+    }
   }
   return url.href;
 }

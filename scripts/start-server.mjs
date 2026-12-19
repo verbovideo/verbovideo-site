@@ -6,6 +6,7 @@
 
 import path from "node:path";
 import { startProdServer } from "vinext/server/prod-server";
+import { atenderPainel, iniciarAvisos } from "../lib/avisos-pedidos.mjs";
 import { serveVideo } from "./video-static.mjs";
 
 function argumento(nome) {
@@ -25,9 +26,12 @@ const atendimentosDoVinext = server.listeners("request");
 server.removeAllListeners("request");
 server.on("request", (req, res) => {
   try {
+    if (atenderPainel(req,res)) return;
     if (serveVideo(req, res, clientDir)) return;
   } catch (error) {
     console.error("[verbovideo] Falha ao entregar vídeo:", error);
   }
   for (const atender of atendimentosDoVinext) atender.call(server, req, res);
 });
+
+iniciarAvisos();
